@@ -1,0 +1,27 @@
+import { Component } from '@angular/core';
+import { Logo } from '../../shared/logo/logo';
+
+@Component({
+  selector: 'app-footer',
+  imports: [Logo],
+  template: `
+    <footer>
+      <div class="container">
+        <app-logo label="NOVA Store" />
+        <small>© 2026 NOVA Store</small>
+      </div>
+    </footer>
+  `,
+  styles: `
+    footer { background: var(--white); border-top: 1px solid var(--border); }
+    .container { padding-top: 32px; padding-bottom: 32px; display: flex; justify-content: space-between; align-items: center; }
+    app-logo { height: 40px; }
+    small { font-size: 14px; line-height: 20px; color: var(--muted); }
+
+    @media (max-width: 767px) {
+      .container { flex-direction: column; gap: 12px; padding-top: 24px; padding-bottom: 24px; }
+      app-logo { height: 36px; }
+    }
+  `,
+})
+export class Footer {}

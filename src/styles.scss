@@ -1,1 +1,87 @@
-/* You can add global styles to this file, and also import other style files */
+/* Fuente del logo oficial: el SVG pide DejaVu Sans y Windows/Mac no la traen */
+@font-face { font-family: 'DejaVu Sans'; font-weight: 400; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf') format('truetype'); }
+@font-face { font-family: 'DejaVu Sans'; font-weight: 700; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf') format('truetype'); }
+
+:root {
+  /* Paleta oficial */
+  --primary: #174B5B;
+  --secondary: #329D9C;
+  --accent: #E8A23D;
+  --bg: #F4F6F8;
+  --text: #263238;
+  --white: #FFFFFF;
+  /* Derivados (no son colores nuevos: grises y tintes de apoyo) */
+  --border: #E3E8EC;
+  --muted: #5B6B73;            /* 5.1:1 sobre --bg, pasa AA */
+  --primary-hover: #123C49;
+  --secondary-tint: rgb(50 157 156 / 12%);
+
+  --ui: 'Inter', system-ui, sans-serif;
+  --gutter: 80px;
+}
+
+@media (max-width: 1023px) {
+  :root { --gutter: 32px; }
+}
+
+@media (max-width: 767px) {
+  :root { --gutter: 16px; }
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font: 400 16px/24px var(--ui);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El footer queda abajo aunque la página sea corta */
+main { flex: 1; }
+
+::selection { background: rgb(50 157 156 / 25%); }
+img { display: block; max-width: 100%; }
+button { font: inherit; cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.container {
+  max-width: calc(1280px + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.btn {
+  height: 48px;
+  padding: 0 32px;
+  border: 1.5px solid var(--primary);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--primary);
+  font-weight: 600;
+
+  &:hover { background: var(--primary); color: var(--white); }
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+
+  &:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+}
+
+/* Bloque gris de skeleton: estático, cada componente le da su tamaño */
+.sk { display: block; border-radius: 6px; background: var(--border); }
+
+/* Visible solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

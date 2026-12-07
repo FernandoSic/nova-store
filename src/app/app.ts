@@ -1,12 +1,16 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Header } from './layout/header/header';
+import { Footer } from './layout/footer/footer';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.scss',
-  templateUrl: './app.html',
+  imports: [RouterOutlet, Header, Footer],
+  template: `
+    <app-header />
+    <main><router-outlet /></main>
+    <app-footer />
+  `,
+  styles: `:host { display: contents; }`,
 })
-export class App {
-  protected readonly title = signal('nova-store');
-}
+export class App {}
