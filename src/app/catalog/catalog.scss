@@ -1,4 +1,40 @@
-.catalog { padding: 40px 0 80px; }
+/* Hero */
+.hero {
+  background: var(--primary);
+  color: var(--white);
+  overflow: hidden;
+
+  .container { position: relative; padding-top: 56px; padding-bottom: 56px; }
+}
+
+h1 {
+  font: 700 44px/52px var(--ui);
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+
+.hero p {
+  font-size: 18px;
+  line-height: 28px;
+  color: rgb(255 255 255 / 80%);
+  margin-bottom: 24px;
+  text-wrap: pretty;
+}
+
+/* Supergráfico: la N del isotipo emerge desde el borde inferior del hero */
+.mark {
+  position: absolute;
+  right: var(--gutter);
+  bottom: -88px;
+  height: 400px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+/* Catálogo */
+.catalog { padding: 40px 0 80px; scroll-margin-top: 72px; }
 
 .catalog-head {
   display: flex;
@@ -23,22 +59,44 @@ h2 {
     border-radius: 50%;
     background: var(--accent);
   }
-}
 
-h2:focus { outline: none; }
+  &:focus { outline: none; }
+}
 
 .count { font-size: 14px; line-height: 20px; color: var(--muted); }
 
-.state { padding: 48px 0 32px; }
+.clear-link {
+  margin-left: auto;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 
+.state { padding: 48px 0 32px; }
+
+/* Tablet: la N se achica y el texto le deja su columna */
 @media (max-width: 1023px) {
+  .mark { height: 260px; bottom: -64px; }
+  .hero p, app-search-box { max-width: calc(100% - 272px); }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Móvil: la N asoma bajo el buscador, recortada por el borde del hero */
 @media (max-width: 767px) {
-  .catalog { padding: 32px 0 48px; }
+  .hero .container { padding-top: 40px; padding-bottom: 88px; }
+  h1 { font-size: 32px; line-height: 40px; }
+  .hero p { font-size: 16px; line-height: 24px; margin-bottom: 20px; }
+  .hero p, app-search-box { max-width: 100%; }
+  .mark { height: 176px; bottom: -104px; }
+  .catalog { padding: 32px 0 48px; scroll-margin-top: 64px; }
   .catalog-head { margin-bottom: 16px; }
   h2 { font-size: 24px; line-height: 32px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

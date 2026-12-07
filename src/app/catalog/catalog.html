@@ -1,10 +1,33 @@
-<section class="catalog">
+<section class="hero">
+  <div class="container">
+    <app-isotype class="mark" />
+    <h1>Lo nuevo empieza aquí.</h1>
+    <p>Belleza, tecnología, hogar y más en un solo catálogo.</p>
+    <app-search-box [(value)]="query" (submitted)="scrollToResults()" />
+  </div>
+</section>
+
+<section class="catalog" #results>
   <div class="container">
     @let s = state();
+    @let term = query().trim();
     <div class="catalog-head">
-      <h2 #heading tabindex="-1">Catálogo</h2>
-      @if (s.status === 'ready') {
-        <span class="count">{{ s.total }} productos</span>
+      <h2 #heading tabindex="-1">
+        @if (term) {
+          Resultados para «{{ term }}»
+        } @else {
+          Catálogo
+        }
+      </h2>
+      <span class="count" aria-live="polite">
+        @if (searching()) {
+          Buscando…
+        } @else if (s.status === 'ready') {
+          {{ s.total }} productos
+        }
+      </span>
+      @if (term) {
+        <button type="button" class="clear-link" (click)="clearSearch()">Limpiar búsqueda</button>
       }
     </div>
 
@@ -18,20 +41,30 @@
         </div>
       }
       @case ('ready') {
-        <div class="grid">
-          @for (p of s.products; track p.id) {
-            <app-product-card [product]="p" />
-          }
-        </div>
+        @if (s.products.length) {
+          <div class="grid">
+            @for (p of s.products; track p.id) {
+              <app-product-card [product]="p" />
+            }
+          </div>
+        } @else {
+          <app-state-message
+            class="state"
+            heading="No encontramos «{{ s.query }}»"
+            message="Los nombres de los productos están en inglés. Prueba, por ejemplo, con «lipstick» o «phone»."
+          >
+            <button type="button" class="btn btn-primary" (click)="clearSearch()">Limpiar búsqueda</button>
+          </app-state-message>
+        }
       }
       @case ('error') {
         <app-state-message
           class="state"
           tone="error"
-          heading="No pudimos cargar el catálogo"
+          [heading]="s.query ? 'No pudimos completar la búsqueda' : 'No pudimos cargar el catálogo'"
           message="Puede ser un problema momentáneo. Inténtalo de nuevo en unos segundos."
         >
-          <button type="button" class="btn btn-primary" (click)="retry()">Reintentar</button>
+          <button type="button" class="btn btn-primary" (click)="retry(s.query)">Reintentar</button>
         </app-state-message>
       }
     }

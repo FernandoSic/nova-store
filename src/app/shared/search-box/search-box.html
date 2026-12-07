@@ -1,0 +1,20 @@
+<form class="search" role="search" (submit)="$event.preventDefault(); submitted.emit()">
+  <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  <input
+    #input
+    type="search"
+    placeholder="Busca por nombre de producto"
+    aria-label="Buscar productos"
+    [value]="value()"
+    (input)="value.set(input.value)"
+  />
+  @if (value()) {
+    <button type="button" class="clear" aria-label="Limpiar búsqueda" (click)="clear()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
+  }
+  <button type="submit" class="submit" aria-label="Buscar">
+    <span>Buscar</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  </button>
+</form>

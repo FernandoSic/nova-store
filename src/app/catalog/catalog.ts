@@ -1,43 +1,53 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
-import { Product } from '../core/product.model';
+import { SearchState } from '../core/search-state';
 import { ProductCard } from './product-card/product-card';
 import { ProductCardSkeleton } from './product-card-skeleton/product-card-skeleton';
 import { StateMessage } from '../shared/state-message/state-message';
-
-// products y total solo existen cuando status es 'ready'
-type CatalogState =
-  | { status: 'loading' }
-  | { status: 'ready'; products: Product[]; total: number }
-  | { status: 'error' };
+import { SearchBox } from '../shared/search-box/search-box';
+import { Isotype } from '../shared/isotype/isotype';
+import { CatalogState, catalogResults } from './catalog-results';
 
 @Component({
   selector: 'app-catalog',
-  imports: [ProductCard, ProductCardSkeleton, StateMessage],
+  imports: [ProductCard, ProductCardSkeleton, StateMessage, SearchBox, Isotype],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
 })
 export class Catalog {
-  private readonly productService = inject(ProductService);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
+  private readonly searchBox = viewChild.required(SearchBox);
+  private readonly retry$ = new Subject<string>();
 
-  protected readonly state = signal<CatalogState>({ status: 'loading' });
+  protected readonly query = inject(SearchState).query;
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
-  constructor() {
-    this.load();
+  protected readonly state = toSignal(
+    catalogResults(toObservable(this.query), this.retry$, inject(ProductService)),
+    { initialValue: { status: 'loading' } as CatalogState },
+  );
+
+  // Lo escrito aún no coincide con lo que se muestra: hay una búsqueda en curso
+  protected readonly searching = computed(() => {
+    const s = this.state();
+    return s.status !== 'loading' && s.query !== this.query().trim();
+  });
+
+  protected clearSearch() {
+    this.query.set('');
+    this.searchBox().focus();
   }
 
-  protected retry() {
-    this.load();
+  protected retry(query: string) {
+    this.retry$.next(query);
+    // El botón desaparece al recargar: el foco pasa al título para no perderse
     this.heading().nativeElement.focus();
   }
 
-  private load() {
-    this.state.set({ status: 'loading' });
-    this.productService.getPage(0).subscribe({
-      next: (r) => this.state.set({ status: 'ready', products: r.products, total: r.total }),
-      error: () => this.state.set({ status: 'error' }),
-    });
+  protected scrollToResults() {
+    this.results().nativeElement.scrollIntoView();
   }
 }

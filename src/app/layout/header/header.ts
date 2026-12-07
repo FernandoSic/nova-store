@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Logo } from '../../shared/logo/logo';
+import { SearchState } from '../../core/search-state';
 
 @Component({
   selector: 'app-header',
@@ -8,7 +9,7 @@ import { Logo } from '../../shared/logo/logo';
   template: `
     <header>
       <div class="container">
-        <a routerLink="/" aria-label="NOVA Store, ir al inicio"><app-logo /></a>
+        <a routerLink="/" aria-label="NOVA Store, ir al inicio" (click)="query.set('')"><app-logo /></a>
       </div>
     </header>
   `,
@@ -26,4 +27,7 @@ import { Logo } from '../../shared/logo/logo';
     }
   `,
 })
-export class Header {}
+export class Header {
+  // Ir al inicio también limpia la búsqueda
+  protected readonly query = inject(SearchState).query;
+}
