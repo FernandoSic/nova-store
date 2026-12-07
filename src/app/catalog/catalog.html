@@ -43,10 +43,41 @@
       @case ('ready') {
         @if (s.products.length) {
           <div class="grid">
-            @for (p of s.products; track p.id) {
+            @for (p of products(); track p.id) {
               <app-product-card [product]="p" />
             }
           </div>
+          @if (!s.query && products().length < s.total) {
+            <div class="more">
+              <p>Has visto <strong>{{ products().length }}</strong> de <strong>{{ s.total }}</strong> productos</p>
+              <div
+                class="progress"
+                role="progressbar"
+                aria-label="Productos vistos"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="s.total"
+                [attr.aria-valuenow]="products().length"
+              >
+                <span [style.width.%]="(products().length / s.total) * 100"></span>
+              </div>
+              @if (moreStatus() === 'error') {
+                <p class="more-error" role="alert">No pudimos cargar más productos.</p>
+              }
+              <button
+                type="button"
+                class="btn"
+                [disabled]="moreStatus() === 'loading'"
+                [attr.aria-busy]="moreStatus() === 'loading'"
+                (click)="loadMore()"
+              >
+                @switch (moreStatus()) {
+                  @case ('loading') { Cargando… }
+                  @case ('error') { Reintentar }
+                  @default { Cargar más productos }
+                }
+              </button>
+            </div>
+          }
         } @else {
           <app-state-message
             class="state"

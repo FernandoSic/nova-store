@@ -1,7 +1,8 @@
-import { Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, linkedSignal, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
+import { Product } from '../core/product.model';
 import { SearchState } from '../core/search-state';
 import { ProductCard } from './product-card/product-card';
 import { ProductCardSkeleton } from './product-card-skeleton/product-card-skeleton';
@@ -21,14 +22,28 @@ export class Catalog {
   private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   private readonly searchBox = viewChild.required(SearchBox);
   private readonly retry$ = new Subject<string>();
+  private readonly productService = inject(ProductService);
 
   protected readonly query = inject(SearchState).query;
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   protected readonly state = toSignal(
-    catalogResults(toObservable(this.query), this.retry$, inject(ProductService)),
+    catalogResults(toObservable(this.query), this.retry$, this.productService),
     { initialValue: { status: 'loading' } as CatalogState },
   );
+
+  // Páginas de "Cargar más". linkedSignal vuelve a su valor inicial cada vez que cambia state
+  // (nueva búsqueda, limpiar o reintentar), sin código de reseteo manual
+  protected readonly more = linkedSignal<CatalogState, Product[]>({ source: this.state, computation: () => [] });
+  protected readonly moreStatus = linkedSignal<CatalogState, 'idle' | 'loading' | 'error'>({
+    source: this.state,
+    computation: () => 'idle',
+  });
+
+  protected readonly products = computed(() => {
+    const s = this.state();
+    return s.status === 'ready' ? [...s.products, ...this.more()] : [];
+  });
 
   // Lo escrito aún no coincide con lo que se muestra: hay una búsqueda en curso
   protected readonly searching = computed(() => {
@@ -45,6 +60,22 @@ export class Catalog {
     this.retry$.next(query);
     // El botón desaparece al recargar: el foco pasa al título para no perderse
     this.heading().nativeElement.focus();
+  }
+
+  protected loadMore() {
+    const origin = this.state();
+    this.moreStatus.set('loading');
+    this.productService.getPage(this.products().length).subscribe({
+      next: (r) => {
+        // El usuario buscó mientras cargaba: esta página ya no corresponde a lo que se ve
+        if (this.state() !== origin) return;
+        this.more.update((m) => [...m, ...r.products]);
+        this.moreStatus.set('idle');
+      },
+      error: () => {
+        if (this.state() === origin) this.moreStatus.set('error');
+      },
+    });
   }
 
   protected scrollToResults() {
