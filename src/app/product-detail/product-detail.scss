@@ -1,0 +1,195 @@
+/* Banda primaria con el regreso; la N asoma detrás de la ficha */
+.band {
+  background: var(--primary);
+  overflow: hidden;
+
+  .container { position: relative; padding-top: 32px; padding-bottom: 128px; }
+}
+
+.mark {
+  position: absolute;
+  right: var(--gutter);
+  bottom: -24px;
+  height: 200px;
+  color: var(--secondary);
+  pointer-events: none;
+}
+
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--white);
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  &:focus-visible { border-radius: 4px; }
+}
+
+/* Ficha: tarjeta blanca que se monta sobre la banda */
+.product {
+  position: relative;
+  z-index: 1;
+  margin-top: -96px;
+  margin-bottom: 80px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(23 75 91 / 8%);
+
+  &:focus { outline: none; }
+}
+
+.product-state { display: block; padding: 64px 32px 72px; }
+
+/* Galería */
+.main-img {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* multiply: las fotos con fondo blanco se funden con el gris en vez de verse como recuadros */
+.main-img img,
+.thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+
+.thumbs { display: flex; gap: 12px; margin-top: 16px; }
+
+.thumb {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  border: 2px solid transparent;
+
+  &:hover { border-color: rgb(50 157 156 / 50%); }
+  &[aria-pressed="true"] { border-color: var(--secondary); }
+}
+
+/* Información */
+.info { display: flex; flex-direction: column; padding-top: 8px; }
+
+/* Categoría: el punto del isotipo + texto secundario, igual que en la tarjeta del catálogo */
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font: 500 14px/20px var(--ui);
+  color: var(--muted);
+
+  &::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+}
+
+h1 { font: 700 40px/48px var(--ui); letter-spacing: -0.02em; text-wrap: balance; }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+
+  .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-weight: 600;
+
+  svg { color: var(--accent); }
+  small { font-size: inherit; font-weight: 400; color: var(--muted); }
+}
+
+/* El título es el protagonista; el precio lo sigue un paso más abajo */
+.price {
+  margin-top: 28px;
+  font: 700 32px/40px var(--ui);
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+
+  &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); }
+  &[data-level="low"]::before { background: var(--accent); }
+  &[data-level="out"] { color: var(--muted); }
+  &[data-level="out"]::before { background: var(--muted); }
+}
+
+hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+
+h2 { font: 600 14px/20px var(--ui); color: var(--muted); margin-bottom: 8px; }
+
+.desc { max-width: 60ch; text-wrap: pretty; }
+
+/* Skeleton: misma geometría que la ficha real */
+.sk-img { aspect-ratio: 1; border-radius: 12px; background: var(--bg); }
+.sk-thumbs { display: flex; gap: 12px; margin-top: 16px; }
+.sk-thumbs .sk { width: 72px; height: 72px; border-radius: 8px; background: var(--bg); }
+.sk-cat { width: 96px; height: 14px; margin: 4px 0 14px; }
+.sk-title { width: 70%; height: 40px; }
+.sk-meta { width: 180px; height: 14px; margin-top: 18px; }
+.sk-price { width: 200px; height: 32px; margin-top: 32px; }
+.sk-stock { width: 96px; height: 14px; margin-top: 14px; }
+.sk-h2 { width: 180px; height: 14px; margin: 3px 0 11px; }
+.sk-line { height: 14px; margin-bottom: 12px; }
+.sk-line.short { width: 55%; }
+.sk-line.m { display: none; }
+
+@media (max-width: 1023px) {
+  .product { gap: 32px; padding: 24px; }
+  h1 { font-size: 32px; line-height: 40px; }
+  .price { font-size: 28px; line-height: 36px; }
+}
+
+@media (max-width: 767px) {
+  .band .container { padding-top: 16px; padding-bottom: 72px; }
+  .mark { height: 120px; bottom: -16px; }
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px;
+    margin-top: -56px;
+    margin-bottom: 48px;
+    border-radius: 12px;
+  }
+  .product-state { padding: 40px 16px 48px; }
+  .thumbs { gap: 8px; margin-top: 12px; }
+  .thumb { width: 64px; height: 64px; }
+  .info { padding-top: 0; }
+  h1 { font-size: 24px; line-height: 32px; }
+  .price { margin-top: 20px; font-size: 22px; line-height: 28px; }
+  hr { margin: 24px 0; }
+  .btn { width: 100%; }
+  .sk-line.m { display: block; }
+  .sk-thumbs { gap: 8px; margin-top: 12px; }
+  .sk-thumbs .sk { width: 64px; height: 64px; }
+  .sk-title { height: 28px; }
+  .sk-price { height: 24px; margin-top: 24px; }
+}
