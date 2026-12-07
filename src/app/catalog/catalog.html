@@ -1,0 +1,13 @@
+<section class="catalog">
+  <div class="container">
+    <div class="catalog-head">
+      <h2>Catálogo</h2>
+      <span class="count">{{ response()?.total }} productos</span>
+    </div>
+    <div class="grid">
+      @for (p of response()?.products; track p.id) {
+        <app-product-card [product]="p" />
+      }
+    </div>
+  </div>
+</section>
