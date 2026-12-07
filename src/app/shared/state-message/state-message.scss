@@ -1,0 +1,33 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--secondary);
+}
+
+// En error, la N y su punto en gris: la marca no "celebra" un fallo
+:host(.is-error) {
+  color: var(--muted);
+  --isotype-dot: var(--muted);
+}
+
+app-isotype { height: 96px; margin-bottom: 24px; }
+
+h2 {
+  font: 700 24px/32px var(--ui);
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+p { max-width: 44ch; color: var(--muted); margin-bottom: 24px; text-wrap: pretty; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+@media (max-width: 767px) {
+  app-isotype { height: 56px; margin-bottom: 16px; }
+  h2 { font-size: 20px; line-height: 28px; }
+  .actions { flex-direction: column; align-self: stretch; }
+}

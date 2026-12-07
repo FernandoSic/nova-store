@@ -1,0 +1,29 @@
+// Mismas medidas que ProductCard: al llegar los datos, nada salta
+:host { display: block; }
+
+.card {
+  height: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+.sk-img { aspect-ratio: 1; border-radius: 12px; background: var(--bg); margin-bottom: 16px; }
+.sk-cat { width: 40%; height: 12px; margin: 4px 0 8px; }
+.sk-line { height: 16px; margin: 4px 0; }
+.sk-line.short { display: none; width: 60%; }
+.sk-foot { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-top: 12px; }
+.sk-price { width: 40%; height: 24px; }
+.sk-go { width: 32px; height: 32px; border-radius: 50%; background: var(--bg); }
+
+@media (max-width: 767px) {
+  .card { padding: 12px; border-radius: 12px; }
+  .sk-img { border-radius: 8px; margin-bottom: 12px; }
+  .sk-cat { height: 10px; }
+  .sk-line { height: 12px; }
+  // En móvil los títulos ocupan 2 líneas
+  .sk-line.short { display: block; }
+  .sk-foot { height: 28px; margin-top: 8px; }
+  .sk-go { width: 28px; height: 28px; }
+}

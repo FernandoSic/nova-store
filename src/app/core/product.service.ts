@@ -14,7 +14,7 @@ export class ProductService {
     return this.http.get<ProductsResponse>(API, { params: { limit: PAGE, skip } });
   }
 
-  // limit=0: la API devuelve todos los resultados (las búsquedas no paginan)
+  // limit=0: la API devuelve todos los resultados
   search(query: string) {
     return this.http.get<ProductsResponse>(`${API}/search`, { params: { q: query, limit: 0 } });
   }

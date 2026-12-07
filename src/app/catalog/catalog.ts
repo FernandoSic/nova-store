@@ -1,15 +1,43 @@
-import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { ProductService } from '../core/product.service';
+import { Product } from '../core/product.model';
 import { ProductCard } from './product-card/product-card';
+import { ProductCardSkeleton } from './product-card-skeleton/product-card-skeleton';
+import { StateMessage } from '../shared/state-message/state-message';
+
+// products y total solo existen cuando status es 'ready'
+type CatalogState =
+  | { status: 'loading' }
+  | { status: 'ready'; products: Product[]; total: number }
+  | { status: 'error' };
 
 @Component({
   selector: 'app-catalog',
-  imports: [ProductCard],
+  imports: [ProductCard, ProductCardSkeleton, StateMessage],
   templateUrl: './catalog.html',
   styleUrl: './catalog.scss',
 })
 export class Catalog {
-  // Provisional: en el paso 3b se reemplaza por un estado tipado (cargando / listo / error)
-  protected readonly response = toSignal(inject(ProductService).getPage(0));
+  private readonly productService = inject(ProductService);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+
+  protected readonly state = signal<CatalogState>({ status: 'loading' });
+  protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
+
+  constructor() {
+    this.load();
+  }
+
+  protected retry() {
+    this.load();
+    this.heading().nativeElement.focus();
+  }
+
+  private load() {
+    this.state.set({ status: 'loading' });
+    this.productService.getPage(0).subscribe({
+      next: (r) => this.state.set({ status: 'ready', products: r.products, total: r.total }),
+      error: () => this.state.set({ status: 'error' }),
+    });
+  }
 }

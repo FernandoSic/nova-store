@@ -1,13 +1,39 @@
 <section class="catalog">
   <div class="container">
+    @let s = state();
     <div class="catalog-head">
-      <h2>Catálogo</h2>
-      <span class="count">{{ response()?.total }} productos</span>
-    </div>
-    <div class="grid">
-      @for (p of response()?.products; track p.id) {
-        <app-product-card [product]="p" />
+      <h2 #heading tabindex="-1">Catálogo</h2>
+      @if (s.status === 'ready') {
+        <span class="count">{{ s.total }} productos</span>
       }
     </div>
+
+    @switch (s.status) {
+      @case ('loading') {
+        <p class="sr-only" role="status">Cargando productos…</p>
+        <div class="grid">
+          @for (i of skeletons; track i) {
+            <app-product-card-skeleton />
+          }
+        </div>
+      }
+      @case ('ready') {
+        <div class="grid">
+          @for (p of s.products; track p.id) {
+            <app-product-card [product]="p" />
+          }
+        </div>
+      }
+      @case ('error') {
+        <app-state-message
+          class="state"
+          tone="error"
+          heading="No pudimos cargar el catálogo"
+          message="Puede ser un problema momentáneo. Inténtalo de nuevo en unos segundos."
+        >
+          <button type="button" class="btn btn-primary" (click)="retry()">Reintentar</button>
+        </app-state-message>
+      }
+    }
   </div>
 </section>

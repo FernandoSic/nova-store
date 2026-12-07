@@ -25,7 +25,11 @@ h2 {
   }
 }
 
+h2:focus { outline: none; }
+
 .count { font-size: 14px; line-height: 20px; color: var(--muted); }
+
+.state { padding: 48px 0 32px; }
 
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 
@@ -38,4 +42,6 @@ h2 {
   .catalog-head { margin-bottom: 16px; }
   h2 { font-size: 24px; line-height: 32px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .state { padding: 32px 0 16px; }
+  .btn { width: 100%; }
 }
