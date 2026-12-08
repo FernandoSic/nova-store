@@ -8,11 +8,11 @@ Catálogo de productos hecho con Angular para la prueba técnica de Programador 
 
 ## Decisiones de diseño
 
-1. **Identidad:** la N del isotipo es el gráfico del hero y su punto ámbar se repite como motivo; el ámbar se reserva para «Buscar» por contraste.
+1. **Identidad:** la N del isotipo es el gráfico del hero y su punto ámbar se repite como motivo; como botón, el ámbar solo está en «Buscar», y nunca va como texto sobre blanco por contraste.
 2. **Catálogo:** la foto es la protagonista de cada tarjeta, el precio en color primario es el dato que más destaca y la categoría lleva el punto ámbar del logo.
 3. **Búsqueda:** el buscador está en el hero y en el header, y busca mientras escribes. La carga, los errores y la falta de resultados tienen diseño propio.
 4. **Contenido:** traduje las categorías y la disponibilidad; los nombres y las descripciones quedan en inglés, como vienen de la API. El detalle suma marca y valoración; dejé fuera descuento, garantía y envío porque no hay compra.
-5. **Responsive:** funciona de 360 a 1920 px, con contraste AA, foco visible y animaciones que respetan «reducir movimiento».
+5. **Responsive y accesibilidad:** de 360 a 1920 px la grilla pasa de 2 a 3 y 4 columnas, con contraste AA, foco visible y animaciones que respetan «reducir movimiento».
 
 ## Capturas
 
