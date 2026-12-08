@@ -1,15 +1,11 @@
-import { Component, ElementRef, computed, inject, linkedSignal, viewChild } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
-import { ProductService } from '../core/product.service';
-import { Product } from '../core/product.model';
+import { Component, ElementRef, afterNextRender, computed, inject, viewChild } from '@angular/core';
+import { CatalogStore } from '../core/catalog-store';
 import { SearchState } from '../core/search-state';
 import { ProductCard } from './product-card/product-card';
 import { ProductCardSkeleton } from './product-card-skeleton/product-card-skeleton';
 import { StateMessage } from '../shared/state-message/state-message';
 import { SearchBox } from '../shared/search-box/search-box';
 import { Isotype } from '../shared/isotype/isotype';
-import { CatalogState, catalogResults } from './catalog-results';
 
 @Component({
   selector: 'app-catalog',
@@ -18,32 +14,18 @@ import { CatalogState, catalogResults } from './catalog-results';
   styleUrl: './catalog.scss',
 })
 export class Catalog {
+  private readonly store = inject(CatalogStore);
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   private readonly searchBox = viewChild.required(SearchBox);
-  private readonly retry$ = new Subject<string>();
-  private readonly productService = inject(ProductService);
 
   protected readonly query = inject(SearchState).query;
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
-  protected readonly state = toSignal(
-    catalogResults(toObservable(this.query), this.retry$, this.productService),
-    { initialValue: { status: 'loading' } as CatalogState },
-  );
-
-  // Páginas de "Cargar más". linkedSignal vuelve a su valor inicial cada vez que cambia state
-  // (nueva búsqueda, limpiar o reintentar), sin código de reseteo manual
-  protected readonly more = linkedSignal<CatalogState, Product[]>({ source: this.state, computation: () => [] });
-  protected readonly moreStatus = linkedSignal<CatalogState, 'idle' | 'loading' | 'error'>({
-    source: this.state,
-    computation: () => 'idle',
-  });
-
-  protected readonly products = computed(() => {
-    const s = this.state();
-    return s.status === 'ready' ? [...s.products, ...this.more()] : [];
-  });
+  // Los datos viven en CatalogStore; el componente solo los muestra
+  protected readonly state = this.store.state;
+  protected readonly products = this.store.products;
+  protected readonly moreStatus = this.store.moreStatus;
 
   // Lo escrito aún no coincide con lo que se muestra: hay una búsqueda en curso
   protected readonly searching = computed(() => {
@@ -51,31 +33,25 @@ export class Catalog {
     return s.status !== 'loading' && s.query !== this.query().trim();
   });
 
+  constructor() {
+    const store = this.store;
+    // afterNextRender: las tarjetas ya están en el DOM (los datos vienen del store), así la página ya mide lo suficiente
+    afterNextRender(() => window.scrollTo(0, store.returning ? store.scrollY : 0));
+  }
+
   protected clearSearch() {
     this.query.set('');
     this.searchBox().focus();
   }
 
   protected retry(query: string) {
-    this.retry$.next(query);
+    this.store.retry(query);
     // El botón desaparece al recargar: el foco pasa al título para no perderse
     this.heading().nativeElement.focus();
   }
 
   protected loadMore() {
-    const origin = this.state();
-    this.moreStatus.set('loading');
-    this.productService.getPage(this.products().length).subscribe({
-      next: (r) => {
-        // El usuario buscó mientras cargaba: esta página ya no corresponde a lo que se ve
-        if (this.state() !== origin) return;
-        this.more.update((m) => [...m, ...r.products]);
-        this.moreStatus.set('idle');
-      },
-      error: () => {
-        if (this.state() === origin) this.moreStatus.set('error');
-      },
-    });
+    this.store.loadMore();
   }
 
   protected scrollToResults() {

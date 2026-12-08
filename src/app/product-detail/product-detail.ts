@@ -1,7 +1,7 @@
-import { Component, ElementRef, computed, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
-import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
+import { Component, ElementRef, afterNextRender, computed, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
+import { CurrencyPipe, DecimalPipe, Location, NgOptimizedImage } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
@@ -48,11 +48,32 @@ export class ProductDetail {
   });
 
   constructor() {
+    // Al abrir un producto la página empieza arriba, no a la altura de la tarjeta pulsada
+    afterNextRender(() => window.scrollTo(0, 0));
+
     const title = inject(Title);
     effect(() => {
       const s = this.state();
       title.setTitle(`${s.status === 'ready' ? s.product.title : TITLES[s.status]} | NOVA Store`);
     });
+  }
+
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /**
+   * Si llegó desde el catálogo, "Volver" es un "atrás" del historial: el catálogo conserva sus
+   * datos y su scroll (CatalogStore). Si entró directo (enlace compartido), no hay a dónde
+   * volver dentro de la app y navega a "/".
+   * No usa routerLink: RouterLink navega siempre, aunque se llame a preventDefault, y competiría con back().
+   */
+  protected back(event: MouseEvent) {
+    // Ctrl/Cmd/Shift + clic: el usuario quiere abrir el enlace aparte; el href="/" lo resuelve el navegador
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const cameFromApp = this.router.lastSuccessfulNavigation()?.previousNavigation != null;
+    if (cameFromApp) this.location.back();
+    else this.router.navigateByUrl('/');
   }
 
   protected retry() {

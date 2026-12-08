@@ -13,4 +13,9 @@ import { Footer } from './layout/footer/footer';
   `,
   styles: `:host { display: contents; }`,
 })
-export class App {}
+export class App {
+  constructor() {
+    // El navegador no restaura el scroll por su cuenta: lo hace el catálogo al volver (CatalogStore.scrollY)
+    history.scrollRestoration = 'manual';
+  }
+}
