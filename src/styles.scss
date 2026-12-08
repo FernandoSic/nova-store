@@ -1,6 +1,10 @@
-/* Fuente del logo oficial: el SVG pide DejaVu Sans y Windows/Mac no la traen */
-@font-face { font-family: 'DejaVu Sans'; font-weight: 400; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf') format('truetype'); }
-@font-face { font-family: 'DejaVu Sans'; font-weight: 700; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf') format('truetype'); }
+/*
+ * Fuente del logo oficial: el SVG pide DejaVu Sans y Windows/Mac no la traen.
+ * Recortada con fonttools a las letras del logo (STORE regular, NOVA negrita): 7 KB en vez de 1.46 MB.
+ * block: mientras carga (milisegundos) no se ve el logo con otra fuente.
+ */
+@font-face { font-family: 'DejaVu Sans'; font-weight: 400; font-display: block; src: url('/fonts/dejavu-sans-logo.woff') format('woff'); }
+@font-face { font-family: 'DejaVu Sans'; font-weight: 700; font-display: block; src: url('/fonts/dejavu-sans-bold-logo.woff') format('woff'); }
 
 :root {
   /* Paleta oficial */
