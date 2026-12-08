@@ -17,7 +17,7 @@
 .leave { animation: search-in 0.15s ease-in reverse; }
 
 @keyframes search-in {
-  from { opacity: 0; translate: 0 -6px; }
+  from { opacity: 0; translate: 0 calc(-6px * var(--motion, 1)); }
 }
 
 .container { height: 72px; display: flex; align-items: center; gap: 24px; }

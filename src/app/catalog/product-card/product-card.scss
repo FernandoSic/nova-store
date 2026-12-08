@@ -64,6 +64,10 @@ h3 {
 
 @media (hover: hover) {
   .card:hover { box-shadow: 0 14px 32px rgb(23 75 91 / 14%); }
+}
+
+// El zoom de la foto es desplazamiento: solo sin "reducir movimiento" (la sombra del hover queda siempre)
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card:hover .card-img img { scale: 1.04; }
 }
 

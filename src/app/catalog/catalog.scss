@@ -118,7 +118,15 @@ h2 {
   background: var(--border);
   overflow: hidden;
 
-  span { display: block; height: 100%; min-width: 8px; border-radius: 2px; background: var(--secondary); }
+  // La barra avanza en vez de saltar: se ve cuánto sumó cada "Cargar más"
+  span { display: block; height: 100%; min-width: 8px; border-radius: 2px; background: var(--secondary); transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+
+/* Entrada de tarjetas: escalonada por posición en la página (--i), como máximo 10 pasos */
+.card-in { animation: card-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(min(var(--i), 10) * 25ms) backwards; }
+
+@keyframes card-in {
+  from { opacity: 0; translate: 0 calc(12px * var(--motion, 1)); }
 }
 
 .more .more-error { margin-bottom: 12px; color: var(--text); }

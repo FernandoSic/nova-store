@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, linkedSignal } from '@angular/core';
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { Subject, filter } from 'rxjs';
@@ -22,6 +22,8 @@ export class CatalogStore {
   scrollY = 0;
   /** La navegación en curso es un "atrás" */
   returning = false;
+  /** Último producto abierto: su foto es la que viaja entre la tarjeta y el detalle (ida y vuelta) */
+  readonly selectedId = signal<number | null>(null);
 
   constructor() {
     const router = inject(Router);

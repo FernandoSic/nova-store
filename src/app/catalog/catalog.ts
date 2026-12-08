@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { CatalogStore } from '../core/catalog-store';
 import { SearchState } from '../core/search-state';
 import { ProductCard } from './product-card/product-card';
@@ -23,12 +23,17 @@ export class Catalog {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly query = this.search.query;
+  /** Primer dibujo al volver del detalle: sin animaciones de entrada, todo aparece donde estaba */
+  protected readonly restoring = signal(this.store.returning);
+  /** La N del hero se dibuja solo al llegar, no al volver (valor fijo: no debe activarse después) */
+  protected readonly intro = !this.store.returning;
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   // Los datos viven en CatalogStore; el componente solo los muestra
   protected readonly state = this.store.state;
   protected readonly products = this.store.products;
   protected readonly moreStatus = this.store.moreStatus;
+  protected readonly selectedId = this.store.selectedId;
 
   // Lo escrito aún no coincide con lo que se muestra: hay una búsqueda en curso
   protected readonly searching = computed(() => {
@@ -47,6 +52,8 @@ export class Catalog {
     // afterNextRender: las tarjetas ya están en el DOM (los datos vienen del store), así la página ya mide lo suficiente
     afterNextRender(() => {
       if (!jump) window.scrollTo(0, store.returning ? store.scrollY : 0);
+      // Ya restaurado: lo que llegue desde ahora (búsquedas, "Cargar más") sí entra animado
+      this.restoring.set(false);
 
       // El buscador del hero cuenta como visible solo si se ve completo debajo del header sticky
       const observer = new IntersectionObserver(

@@ -1,5 +1,5 @@
 <a class="card" [routerLink]="['/product', product().id]">
-  <div class="card-img">
+  <div class="card-img" [style.view-transition-name]="shared() ? 'product-image' : null">
     <img
       [ngSrc]="product().thumbnail"
       width="300"

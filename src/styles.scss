@@ -50,10 +50,21 @@ button { font: inherit; cursor: pointer; }
 /* Primario sobre fondos claros (~9:1); el ámbar sobre blanco no llega a 3:1 y queda para las superficies oscuras */
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
-/* Quien pide "reducir movimiento" en su sistema ve los cambios al instante, sin transiciones */
+/*
+ * Reducir movimiento: se quita el desplazamiento (subidas, zoom, la foto que viaja, el dibujo de la N),
+ * pero los fundidos de opacidad se mantienen: siguen avisando que algo cambió sin mover nada.
+ * --motion multiplica las distancias de las animaciones: 1 normal, 0 sin desplazamiento.
+ */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  :root { --motion: 0; }
+  .sk { animation: none; }
+  // Sin el grupo, la foto no viaja: la vieja y la nueva solo se funden en su lugar
+  ::view-transition-group(*) { animation: none !important; }
 }
+
+/* Cambio de página: la foto viaja con la curva de las demás entradas; el resto de la página cruza rápido */
+::view-transition-group(product-image) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
 
 .container {
   max-width: calc(1280px + 2 * var(--gutter));

@@ -40,7 +40,7 @@
         @let p = s.product;
         @let stock = availabilityLabel(p);
         <div class="gallery">
-          <div class="main-img">
+          <div class="main-img" style="view-transition-name: product-image">
             <img
               [ngSrc]="p.images[activeImage()]"
               width="600"
