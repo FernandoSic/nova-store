@@ -1,6 +1,6 @@
 # NOVA Store
 
-Catálogo de productos hecho con Angular para la prueba técnica de Programador Web y Diseñador Jr. (TecniScan / Multimédica).
+Catálogo de productos hecho con Angular para la prueba técnica de Programador Web y Diseñador Jr. (TecniScan).
 
 - **Sitio publicado:** https://nova-store-gt.netlify.app/
 - **Repositorio:** https://github.com/FernandoSic/nova-store

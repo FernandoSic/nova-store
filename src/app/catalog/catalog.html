@@ -56,7 +56,7 @@
                 [shared]="p.id === selectedId()"
                 (pointerdown)="selectedId.set(p.id)"
                 (keydown.enter)="selectedId.set(p.id)"
-                [style.--i]="i % 30"
+                [style.--i]="i % 24"
                 [animate.enter]="restoring() ? '' : 'card-in'"
               />
             }

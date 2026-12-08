@@ -26,12 +26,12 @@ describe('ProductService', () => {
     req.flush({ products: [], total: 0, skip: 0, limit: 0 });
   });
 
-  it('search pagina de a 30 igual que el catálogo', () => {
-    service.search('phone', 30).subscribe();
+  it('search pagina de a 24 igual que el catálogo (múltiplo de 4, 3 y 2 columnas)', () => {
+    service.search('phone', 24).subscribe();
     const req = httpMock.expectOne((r) => r.url === 'https://dummyjson.com/products/search');
-    expect(req.request.params.get('limit')).toBe('30');
-    expect(req.request.params.get('skip')).toBe('30');
-    req.flush({ products: [], total: 0, skip: 30, limit: 30 });
+    expect(req.request.params.get('limit')).toBe('24');
+    expect(req.request.params.get('skip')).toBe('24');
+    req.flush({ products: [], total: 0, skip: 24, limit: 24 });
   });
 });
 
