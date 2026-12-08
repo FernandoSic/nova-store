@@ -115,3 +115,10 @@
     }
   </div>
 </section>
+
+<!-- Aparece tras bajar más de dos pantallas: con "Cargar más" la lista puede llegar a ~100 filas en móvil -->
+@if (farDown()) {
+  <button type="button" class="to-top" aria-label="Volver arriba" animate.enter="to-top-in" animate.leave="to-top-out" (click)="toTop($event)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+  </button>
+}

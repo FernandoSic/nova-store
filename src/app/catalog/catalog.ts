@@ -27,6 +27,8 @@ export class Catalog {
   protected readonly restoring = signal(this.store.returning);
   /** La N del hero se dibuja solo al llegar, no al volver (valor fijo: no debe activarse después) */
   protected readonly intro = !this.store.returning;
+  /** Bajó más de dos pantallas: se ofrece volver arriba */
+  protected readonly farDown = signal(false);
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   // Los datos viven en CatalogStore; el componente solo los muestra
@@ -62,6 +64,12 @@ export class Catalog {
       );
       observer.observe(this.heroSearch().nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
+
+      // passive: el listener no frena el scroll; el signal solo cambia al cruzar el umbral
+      const onScroll = () => this.farDown.set(window.scrollY > window.innerHeight * 2);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      this.destroyRef.onDestroy(() => window.removeEventListener('scroll', onScroll));
     });
 
     // Cada pedido nuevo del buscador del header lleva a los resultados (al llegar desde el detalle o en medio de la lista)
@@ -90,6 +98,16 @@ export class Catalog {
 
   protected loadMore() {
     this.store.loadMore();
+  }
+
+  /**
+   * Sube al inicio. Con teclado (event.detail === 0, no hubo clic de puntero) el foco pasa al buscador:
+   * el botón desaparece y el foco no se pierde. Con toque no, para no abrir el teclado del celular.
+   */
+  protected toTop(event: MouseEvent) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+    if (event.detail === 0) this.searchBox().focus();
   }
 
   protected scrollToResults() {

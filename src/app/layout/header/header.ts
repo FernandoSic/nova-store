@@ -17,6 +17,18 @@ export class Header {
   private readonly router = inject(Router);
 
   /**
+   * El logo lleva al inicio: limpia la búsqueda y, si ya estás en el catálogo (el router no navega a la misma URL),
+   * sube arriba de todo.
+   */
+  protected goHome() {
+    this.search.query.set('');
+    if (this.router.url === '/') {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+    }
+  }
+
+  /**
    * Buscar desde el header lleva siempre a los resultados del catálogo.
    * El header vive fuera del router-outlet: al navegar desde el detalle, el input no se destruye y conserva el foco.
    */

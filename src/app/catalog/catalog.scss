@@ -127,6 +127,35 @@ h2 {
 /* Entrada de tarjetas: escalonada por posición en la página (--i), como máximo 10 pasos */
 .card-in { animation: card-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) calc(min(var(--i), 10) * 25ms) backwards; }
 
+/* Volver arriba: círculo primario en la esquina, la misma sombra teñida del buscador */
+.to-top {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 24px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 8px 24px rgb(23 75 91 / 28%);
+  transition: background-color 0.15s ease-out;
+
+  &:hover { background: var(--primary-hover); }
+  // Sobre las tarjetas, el foco primario no se distinguiría del botón: anillo ámbar separado
+  &:focus-visible { outline-color: var(--accent); }
+}
+
+.to-top-in { animation: to-top 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.to-top-out { animation: to-top 0.15s ease-in reverse; }
+
+@keyframes to-top {
+  from { opacity: 0; translate: 0 calc(12px * var(--motion, 1)); }
+}
+
 @keyframes card-in {
   from { opacity: 0; translate: 0 calc(12px * var(--motion, 1)); }
 }
