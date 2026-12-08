@@ -9,8 +9,8 @@
         animate.leave="leave"
         variant="compact"
         [value]="search.query()"
-        (valueChange)="onSearch($event)"
-        (submitted)="onSearch(search.query())"
+        (valueChange)="onType($event)"
+        (submitted)="onSearch()"
       />
     }
   </div>

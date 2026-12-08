@@ -29,11 +29,19 @@ export class Header {
   }
 
   /**
-   * Buscar desde el header lleva siempre a los resultados del catálogo.
+   * Cada tecla actualiza la búsqueda. En el catálogo los resultados cambian en vivo y se mantienen a la vista;
+   * en otra página (el detalle) escribir no saca al usuario de donde está: navega recién con Enter.
+   */
+  protected onType(value: string) {
+    this.search.query.set(value);
+    if (this.router.url === '/') this.search.showResults.update((n) => n + 1);
+  }
+
+  /**
+   * Enter lleva siempre a los resultados del catálogo.
    * El header vive fuera del router-outlet: al navegar desde el detalle, el input no se destruye y conserva el foco.
    */
-  protected onSearch(value: string) {
-    this.search.query.set(value);
+  protected onSearch() {
     this.search.showResults.update((n) => n + 1);
     if (this.router.url !== '/') this.router.navigateByUrl('/');
   }
