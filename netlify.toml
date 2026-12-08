@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist/nova-store/browser"
+
+[build.environment]
+  # Angular 22 necesita Node 20.19 o superior
+  NODE_VERSION = "22"
+
+# SPA: cualquier ruta (p. ej. /product/5) sirve index.html y Angular resuelve la vista.
+# Sin esto, abrir o recargar /product/5 da un 404 del hosting.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
