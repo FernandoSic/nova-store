@@ -6,6 +6,18 @@
   z-index: 10;
   background: var(--white);
   border-bottom: 1px solid var(--border);
+  transition: box-shadow 0.2s ease-out;
+}
+
+/* Flotando: sombra teñida del primario, la misma familia que la del buscador */
+:host(.floating) { box-shadow: 0 6px 20px rgb(23 75 91 / 10%); }
+
+/* Entrada y salida del buscador compacto (animate.enter / animate.leave) */
+.enter { animation: search-in 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.leave { animation: search-in 0.15s ease-in reverse; }
+
+@keyframes search-in {
+  from { opacity: 0; translate: 0 -6px; }
 }
 
 .container { height: 72px; display: flex; align-items: center; gap: 24px; }

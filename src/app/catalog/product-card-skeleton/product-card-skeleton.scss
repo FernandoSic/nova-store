@@ -9,7 +9,7 @@
   box-shadow: 0 1px 2px rgb(23 75 91 / 6%);
 }
 
-.sk-img { display: block; aspect-ratio: 1; background: var(--bg); }
+.sk-img { display: block; aspect-ratio: 1; background: var(--primary-wash); }
 
 // flex en columna, igual que la tarjeta real: así los márgenes de los bloques no colapsan entre sí
 .card-body { display: flex; flex-direction: column; padding: 14px 16px 16px; }

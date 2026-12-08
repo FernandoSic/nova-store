@@ -7,7 +7,6 @@ import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
 import { SearchState } from '../core/search-state';
 import { availabilityLabel, categoryLabel } from '../core/labels';
-import { Isotype } from '../shared/isotype/isotype';
 import { StateMessage } from '../shared/state-message/state-message';
 import { DetailState, detailResults } from './detail-results';
 
@@ -19,7 +18,7 @@ const TITLES: Record<Exclude<DetailState['status'], 'ready'>, string> = {
 
 @Component({
   selector: 'app-product-detail',
-  imports: [RouterLink, NgOptimizedImage, CurrencyPipe, DecimalPipe, Isotype, StateMessage],
+  imports: [RouterLink, NgOptimizedImage, CurrencyPipe, DecimalPipe, StateMessage],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss',
 })

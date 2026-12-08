@@ -1,18 +1,8 @@
-/* Banda primaria con el regreso; la N asoma detrás de la ficha */
+/* Banda primaria con el regreso; la ficha se monta sobre ella */
 .band {
   background: var(--primary);
-  overflow: hidden;
 
-  .container { position: relative; padding-top: 32px; padding-bottom: 128px; }
-}
-
-.mark {
-  position: absolute;
-  right: var(--gutter);
-  bottom: -24px;
-  height: 200px;
-  color: var(--secondary);
-  pointer-events: none;
+  .container { padding-top: 32px; padding-bottom: 128px; }
 }
 
 .back {
@@ -28,7 +18,8 @@
   text-decoration: none;
 
   &:hover { text-decoration: underline; text-underline-offset: 3px; }
-  &:focus-visible { border-radius: 4px; }
+  // Sobre la banda primaria el foco va en ámbar
+  &:focus-visible { border-radius: 4px; outline-color: var(--accent); }
 }
 
 /* Ficha: tarjeta blanca que se monta sobre la banda */
@@ -170,7 +161,6 @@ h2 { font: 600 14px/20px var(--ui); color: var(--muted); margin-bottom: 8px; }
 
 @media (max-width: 767px) {
   .band .container { padding-top: 16px; padding-bottom: 72px; }
-  .mark { height: 120px; bottom: -16px; }
   .product {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;

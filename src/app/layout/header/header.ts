@@ -9,6 +9,8 @@ import { SearchState } from '../../core/search-state';
   imports: [RouterLink, Logo, SearchBox],
   templateUrl: './header.html',
   styleUrl: './header.scss',
+  // Sin el buscador del hero a la vista, el header flota sobre el contenido
+  host: { '[class.floating]': '!search.heroSearchVisible()' },
 })
 export class Header {
   protected readonly search = inject(SearchState);

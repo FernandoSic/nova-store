@@ -135,9 +135,9 @@ h2 {
 /* Móvil: la N asoma bajo el buscador, recortada por el borde del hero */
 @media (max-width: 767px) {
   .hero .container { padding-top: 40px; }
-  h1 { font-size: 44px; line-height: 48px; max-width: 8ch; }
+  h1 { font-size: 44px; line-height: 48px; }
   .hero p { font-size: 16px; line-height: 24px; margin-bottom: 28px; max-width: 26ch; }
-  .mark { height: 220px; bottom: -40px; right: -24px; }
+  .mark { height: 180px; bottom: -36px; right: -20px; }
   .catalog { padding: 64px 0 48px; scroll-margin-top: 64px; }
   .catalog-head { margin-bottom: 16px; }
   h2 { font-size: 24px; line-height: 32px; }

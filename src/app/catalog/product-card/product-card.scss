@@ -14,12 +14,12 @@
   transition: box-shadow 0.2s ease-out, scale 0.15s ease-out;
 
   &:active { scale: 0.99; }
-  &:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
 }
 
+/* Escenario de la foto un tono más oscuro que la página: la tarjeta conserva su silueta */
 .card-img {
   aspect-ratio: 1;
-  background: var(--bg);
+  background: var(--primary-wash);
   overflow: hidden;
 
   /* multiply: las fotos con fondo blanco se funden con el gris en vez de verse como recuadros */

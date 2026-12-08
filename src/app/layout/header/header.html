@@ -5,6 +5,8 @@
     @if (!search.heroSearchVisible()) {
       <app-search-box
         class="header-search"
+        animate.enter="enter"
+        animate.leave="leave"
         variant="compact"
         [value]="search.query()"
         (valueChange)="onSearch($event)"
