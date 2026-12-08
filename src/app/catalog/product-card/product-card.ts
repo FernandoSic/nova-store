@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { CurrencyPipe, NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Product } from '../../core/product.model';
@@ -12,5 +12,7 @@ import { categoryLabel } from '../../core/labels';
 })
 export class ProductCard {
   readonly product = input.required<Product>();
+  // La foto aparece con un fade cuando termina de descargar (también si falla, para no quedar invisible)
+  protected readonly loaded = signal(false);
   protected readonly categoryLabel = categoryLabel;
 }

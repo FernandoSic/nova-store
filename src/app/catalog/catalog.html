@@ -1,7 +1,9 @@
 <section class="hero">
+  <!-- La N va en su propia capa recortada: así el hero no recorta el buscador, que sobresale hacia el catálogo -->
+  <div class="mark-clip"><app-isotype class="mark" /></div>
   <div class="container">
-    <app-isotype class="mark" />
-    <h1>Lo nuevo empieza aquí.</h1>
+    <!-- El punto final es el punto ámbar del logo -->
+    <h1>Lo nuevo empieza aquí<span class="dot" aria-hidden="true"></span></h1>
     <p>Belleza, tecnología, hogar y más en un solo catálogo.</p>
     <app-search-box [(value)]="query" (submitted)="scrollToResults()" />
   </div>
