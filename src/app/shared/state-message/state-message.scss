@@ -14,7 +14,7 @@
 
 app-isotype { height: 96px; margin-bottom: 24px; }
 
-h2 {
+h1, h2 {
   font: 700 24px/32px var(--ui);
   letter-spacing: -0.01em;
   margin-bottom: 8px;
@@ -28,6 +28,6 @@ p { max-width: 44ch; color: var(--muted); margin-bottom: 24px; text-wrap: pretty
 
 @media (max-width: 767px) {
   app-isotype { height: 56px; margin-bottom: 16px; }
-  h2 { font-size: 20px; line-height: 28px; }
+  h1, h2 { font-size: 20px; line-height: 28px; }
   .actions { flex-direction: column; align-self: stretch; }
 }

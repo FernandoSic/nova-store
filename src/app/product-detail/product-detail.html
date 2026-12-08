@@ -89,6 +89,7 @@
 
       @case ('not-found') {
         <app-state-message
+          [level]="1"
           heading="Producto no encontrado"
           message="Puede que el enlace esté mal o que el producto ya no esté disponible."
         >
@@ -99,6 +100,7 @@
       @case ('error') {
         <app-state-message
           tone="error"
+          [level]="1"
           heading="No pudimos cargar el producto"
           message="Puede ser un problema momentáneo. Inténtalo de nuevo en unos segundos."
         >

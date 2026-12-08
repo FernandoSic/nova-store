@@ -17,4 +17,6 @@ export class StateMessage {
   readonly heading = input.required<string>();
   readonly message = input.required<string>();
   readonly tone = input<'default' | 'error'>('default');
+  /** 1 cuando el estado es todo el contenido de la página (el detalle sin producto no tiene otro h1) */
+  readonly level = input<1 | 2>(2);
 }
