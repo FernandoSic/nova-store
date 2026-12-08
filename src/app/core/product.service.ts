@@ -14,9 +14,9 @@ export class ProductService {
     return this.http.get<ProductsResponse>(API, { params: { limit: PAGE, skip } });
   }
 
-  // limit=0: la API devuelve todos los resultados
-  search(query: string) {
-    return this.http.get<ProductsResponse>(`${API}/search`, { params: { q: query, limit: 0 } });
+  // Misma paginación que el catálogo: una búsqueda amplia no vuelca cientos de tarjetas de golpe
+  search(query: string, skip = 0) {
+    return this.http.get<ProductsResponse>(`${API}/search`, { params: { q: query, limit: PAGE, skip } });
   }
 
   getById(id: string) {

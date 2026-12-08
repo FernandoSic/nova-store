@@ -55,8 +55,10 @@ export class CatalogStore {
 
   loadMore() {
     const origin = this.state();
+    const query = origin.status === 'ready' ? origin.query : '';
+    const skip = this.products().length;
     this.moreStatus.set('loading');
-    this.productService.getPage(this.products().length).subscribe({
+    (query ? this.productService.search(query, skip) : this.productService.getPage(skip)).subscribe({
       next: (r) => {
         // El usuario buscó mientras cargaba: esta página ya no corresponde a lo que se ve
         if (this.state() !== origin) return;

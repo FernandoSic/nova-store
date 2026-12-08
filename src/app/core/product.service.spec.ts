@@ -25,6 +25,14 @@ describe('ProductService', () => {
     expect(req.request.urlWithParams).toContain('q=a%26b');
     req.flush({ products: [], total: 0, skip: 0, limit: 0 });
   });
+
+  it('search pagina de a 30 igual que el catálogo', () => {
+    service.search('phone', 30).subscribe();
+    const req = httpMock.expectOne((r) => r.url === 'https://dummyjson.com/products/search');
+    expect(req.request.params.get('limit')).toBe('30');
+    expect(req.request.params.get('skip')).toBe('30');
+    req.flush({ products: [], total: 0, skip: 30, limit: 30 });
+  });
 });
 
 describe('categoryLabel', () => {

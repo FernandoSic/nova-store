@@ -49,9 +49,9 @@
               <app-product-card [product]="p" />
             }
           </div>
-          @if (!s.query && products().length < s.total) {
+          @if (products().length < s.total) {
             <div class="more">
-              <p>Has visto <strong>{{ products().length }}</strong> de <strong>{{ s.total }}</strong> productos</p>
+              <p>Has visto <strong>{{ products().length }}</strong> de <strong>{{ s.total }}</strong> {{ s.query ? 'resultados' : 'productos' }}</p>
               <div
                 class="progress"
                 role="progressbar"
