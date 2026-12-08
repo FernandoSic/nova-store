@@ -85,8 +85,10 @@ button { font: inherit; cursor: pointer; }
   &:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 }
 
-/* Bloque gris de skeleton: estático, cada componente le da su tamaño */
-.sk { display: block; border-radius: 6px; background: var(--border); }
+/* Bloque de skeleton: pulso suave para que la carga no parezca congelada; cada componente le da su tamaño */
+.sk { display: block; border-radius: 6px; background: var(--border); animation: sk-pulse 1.2s ease-in-out infinite alternate; }
+
+@keyframes sk-pulse { to { opacity: 0.5; } }
 
 /* Visible solo para lectores de pantalla */
 .sr-only {

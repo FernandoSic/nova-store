@@ -30,7 +30,7 @@ h1 {
   line-height: 30px;
   color: rgb(255 255 255 / 80%);
   margin-bottom: 40px;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* El buscador queda a caballo entre el hero y el catálogo: es el puente entre las dos secciones */
@@ -41,7 +41,8 @@ app-search-box { position: relative; translate: 0 50%; }
 
 .mark {
   position: absolute;
-  right: calc(var(--gutter) + 24px);
+  // Alineada al contenedor de 1280px, no al borde de la pantalla: en monitores anchos no se despega del contenido
+  right: calc(max(var(--gutter), (100% - 1280px) / 2) + 24px);
   bottom: -150px;
   height: 520px;
   color: var(--secondary);
