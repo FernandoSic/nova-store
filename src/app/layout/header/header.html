@@ -1,0 +1,15 @@
+<header>
+  <div class="container">
+    <a routerLink="/" aria-label="NOVA Store, ir al inicio" (click)="search.query.set('')"><app-logo /></a>
+    <!-- Aparece cuando el buscador del hero no se ve: en el detalle y al hacer scroll en el catálogo -->
+    @if (!search.heroSearchVisible()) {
+      <app-search-box
+        class="header-search"
+        variant="compact"
+        [value]="search.query()"
+        (valueChange)="onSearch($event)"
+        (submitted)="onSearch(search.query())"
+      />
+    }
+  </div>
+</header>

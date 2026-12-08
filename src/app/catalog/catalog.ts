@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterNextRender, computed, inject, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, inject, viewChild } from '@angular/core';
 import { CatalogStore } from '../core/catalog-store';
 import { SearchState } from '../core/search-state';
 import { ProductCard } from './product-card/product-card';
@@ -18,8 +18,11 @@ export class Catalog {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
   private readonly results = viewChild.required<ElementRef<HTMLElement>>('results');
   private readonly searchBox = viewChild.required(SearchBox);
+  private readonly heroSearch = viewChild.required('heroSearch', { read: ElementRef<HTMLElement> });
+  private readonly search = inject(SearchState);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly query = inject(SearchState).query;
+  protected readonly query = this.search.query;
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   // Los datos viven en CatalogStore; el componente solo los muestra
@@ -35,8 +38,36 @@ export class Catalog {
 
   constructor() {
     const store = this.store;
+    const search = this.search;
+    // Se llegó buscando desde el header del detalle: hay que ir directo a los resultados
+    const jump = search.showResults() > search.handledResults;
+    // Arriba de todo, el buscador del hero se ve: el header no muestra el compacto (sin parpadeo al cargar)
+    if (!jump && !store.returning) search.heroSearchVisible.set(true);
+
     // afterNextRender: las tarjetas ya están en el DOM (los datos vienen del store), así la página ya mide lo suficiente
-    afterNextRender(() => window.scrollTo(0, store.returning ? store.scrollY : 0));
+    afterNextRender(() => {
+      if (!jump) window.scrollTo(0, store.returning ? store.scrollY : 0);
+
+      // El buscador del hero cuenta como visible solo si se ve completo debajo del header sticky
+      const observer = new IntersectionObserver(
+        ([entry]) => search.heroSearchVisible.set(entry.intersectionRatio > 0.99),
+        { threshold: 1, rootMargin: '-72px 0px 0px 0px' },
+      );
+      observer.observe(this.heroSearch().nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    // Cada pedido nuevo del buscador del header lleva a los resultados (al llegar desde el detalle o en medio de la lista)
+    afterRenderEffect(() => {
+      const n = search.showResults();
+      if (n > search.handledResults) {
+        search.handledResults = n;
+        this.scrollToResults();
+      }
+    });
+
+    // Fuera del catálogo no hay buscador del hero: el header muestra el compacto
+    this.destroyRef.onDestroy(() => search.heroSearchVisible.set(false));
   }
 
   protected clearSearch() {

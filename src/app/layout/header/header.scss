@@ -1,0 +1,30 @@
+/* Sticky en el host: un sticky solo se pega dentro de su padre, y el padre de <header> es este host */
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.container { height: 72px; display: flex; align-items: center; gap: 24px; }
+
+a {
+  display: block;
+  padding: 4px 0;
+  flex: none;
+  border-radius: 8px;
+
+  &:focus-visible { outline-offset: 4px; }
+}
+
+app-logo { height: 44px; }
+
+.header-search { margin-left: auto; }
+
+@media (max-width: 767px) {
+  .container { height: 64px; gap: 12px; }
+  app-logo { height: 36px; }
+  .header-search { flex: 1; min-width: 0; }
+}
