@@ -46,6 +46,8 @@ app-search-box { position: relative; translate: 0 50%; }
   bottom: -150px;
   height: 520px;
   color: var(--secondary);
+  // La N "ilumina" el primario detrás: brillo del secundario que se apaga antes del borde de su caja
+  background: radial-gradient(closest-side, rgb(50 157 156 / 20%), transparent);
 }
 
 /* Catálogo: el padding superior deja lugar a la mitad del buscador que sobresale */
