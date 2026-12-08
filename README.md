@@ -1,59 +1,67 @@
-# NovaStore
+# NOVA Store
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Catálogo de productos hecho con Angular para la prueba técnica de Programador Web y Diseñador Jr. (TecniScan / Multimédica).
 
-## Development server
+- **Sitio publicado:** https://nova-store-gt.netlify.app/
+- **Repositorio:** https://github.com/FernandoSic/nova-store
+- **Datos:** [DummyJSON](https://dummyjson.com/products)
 
-To start a local development server, run:
+## Decisiones de diseño
 
-```bash
-ng serve
-```
+1. **Identidad:** la N del isotipo es el gráfico del hero y su punto ámbar se repite como motivo; el ámbar se reserva para «Buscar» por contraste.
+2. **Catálogo:** la foto es la protagonista de cada tarjeta, el precio en color primario es el dato que más destaca y la categoría lleva el punto ámbar del logo.
+3. **Búsqueda:** el buscador está en el hero y en el header, y busca mientras escribes. La carga, los errores y la falta de resultados tienen diseño propio.
+4. **Contenido:** traduje las categorías y la disponibilidad; los nombres y las descripciones quedan en inglés, como vienen de la API. El detalle suma marca y valoración; dejé fuera descuento, garantía y envío porque no hay compra.
+5. **Responsive:** funciona de 360 a 1920 px, con contraste AA, foco visible y animaciones que respetan «reducir movimiento».
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Capturas
 
-## Code scaffolding
+<table>
+  <tr>
+    <th>Escritorio</th>
+    <th>Celular</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/catalogo-escritorio.png" alt="Catálogo en escritorio: hero con la N del isotipo, buscador y tarjetas de productos" height="360"></td>
+    <td align="center"><img src="docs/catalogo-movil.png" alt="Catálogo en celular: hero, buscador y tarjetas en dos columnas" height="360"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/detalle-escritorio.png" alt="Detalle de producto en escritorio: galería a la izquierda y la información a la derecha" height="360"></td>
+    <td align="center"><img src="docs/detalle-movil.png" alt="Detalle de producto en celular: galería, categoría, nombre, valoración, precio y disponibilidad" height="360"></td>
+  </tr>
+</table>
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Cómo correrlo
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Requiere Node 20.19 o superior.
 
 ```bash
-ng test
+npm install
+npm start        # http://localhost:4200
+npm test         # pruebas unitarias (Vitest)
+npm run build    # compilación de producción en dist/nova-store/browser
 ```
 
-## Running end-to-end tests
+## Tecnología
 
-For end-to-end (e2e) testing, run:
+- Angular 22: componentes standalone, signals y control de flujo `@if` / `@for`.
+- CSS propio, sin librería de componentes: los colores de la paleta están definidos como variables en `src/styles.scss`.
+- Publicado en Netlify (`netlify.toml`): cualquier ruta, como `/product/5`, carga la app directamente.
 
-```bash
-ng e2e
+## Detalles técnicos
+
+- **El estado del catálogo vive en un servicio** (`CatalogStore`), no en el componente: al volver del detalle se conservan los productos cargados y la posición del scroll.
+- **La búsqueda en vivo** espera a que dejes de escribir (`debounce`) y usa `switchMap`, así una respuesta vieja nunca pisa a la más reciente.
+- **El 404 y el error de red son estados distintos:** un producto que no existe muestra «Producto no encontrado»; una falla de conexión ofrece «Reintentar».
+- **Las pruebas cubren la lógica delicada:** la búsqueda (caracteres especiales y paginación), el flujo de resultados y la diferencia entre 404 y error.
+
+## Estructura
+
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+src/app/
+├── core/            servicio de la API, estado del catálogo y de la búsqueda, modelos y traducciones
+├── catalog/         página del catálogo: tarjeta de producto y su skeleton
+├── product-detail/  página de detalle
+├── layout/          header y footer
+└── shared/          logo, isotipo, buscador y mensajes de estado
+```
