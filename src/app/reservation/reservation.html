@@ -1,9 +1,9 @@
 <div class="band">
   <div class="container">
     @if (state().status === 'loading' || state().status === 'ready') {
-      <a class="back" [href]="'/product/' + id()" (click)="back($event)">
+      <a class="back" [href]="backHref()" (click)="back($event)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-        <span>Volver al producto</span>
+        <span>{{ backLabel() }}</span>
       </a>
     }
   </div>
@@ -149,9 +149,12 @@
                     } @else {
                       <p class="hint">Primero elige un día.</p>
                     }
-                    @if (timeGone()) {
-                      <p class="notice" role="status">Las {{ timeGone() }} no están disponibles ese día. Elige otra hora.</p>
-                    }
+                    <!-- La región viva está siempre en el DOM: los lectores no anuncian una que aparece ya con texto -->
+                    <div role="status">
+                      @if (timeGone()) {
+                        <p class="notice">Las {{ timeGone() }} no están disponibles ese día. Elige otra hora.</p>
+                      }
+                    </div>
                     @if (timeErr) {
                       <p class="error" id="err-time"><ng-container *ngTemplateOutlet="alert" />Elige una hora.</p>
                     }

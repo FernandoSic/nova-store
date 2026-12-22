@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterNextRender, computed, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
 import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -23,7 +23,6 @@ export class ProductDetail {
 
   private readonly retry$ = new Subject<void>();
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
-  private readonly query = inject(SearchState).query;
 
   protected readonly categoryLabel = categoryLabel;
   protected readonly availabilityLabel = availabilityLabel;
@@ -36,10 +35,7 @@ export class ProductDetail {
   // Vuelve a la primera foto cada vez que cambia el producto
   protected readonly activeImage = linkedSignal({ source: this.state, computation: () => 0 });
 
-  protected readonly backLabel = computed(() => {
-    const q = this.query().trim();
-    return q ? `Volver a resultados de «${q}»` : 'Volver al catálogo';
-  });
+  protected readonly backLabel = inject(SearchState).backLabel;
 
   constructor() {
     // Al abrir un producto la página empieza arriba, no a la altura de la tarjeta pulsada

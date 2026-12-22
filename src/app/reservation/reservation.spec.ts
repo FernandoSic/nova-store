@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { signal } from '@angular/core';
+import { Navigation, Router, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { Product } from '../core/product.model';
 import { ProductService } from '../core/product.service';
@@ -28,10 +29,17 @@ describe('Reservation', () => {
     vi.restoreAllMocks();
   });
 
-  async function render(product$: Observable<Product> = of(sampleProduct())) {
+  // from: la página desde la que se llegó (sin él, entrada directa)
+  async function render(product$: Observable<Product> = of(sampleProduct()), from?: string) {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: ProductService, useValue: { getById: () => product$ } }],
     });
+    if (from) {
+      const router = TestBed.inject(Router);
+      Object.defineProperty(router, 'currentNavigation', {
+        value: signal({ previousNavigation: { finalUrl: router.parseUrl(from) } } as Navigation),
+      });
+    }
     fixture = TestBed.createComponent(Reservation);
     el = fixture.nativeElement;
     fixture.componentRef.setInput('id', '5');
@@ -104,12 +112,40 @@ describe('Reservation', () => {
     expect(el.textContent).toContain('¡Reserva confirmada!');
   });
 
-  it('en el paso 2, «Volver al producto» retrocede dos entradas', async () => {
+  // Posición de la entrada actual en el historial de la app (0 = la primera), la que guarda el router en modo 'computed'
+  const atPage = (page: number) => vi.spyOn(TestBed.inject(Location), 'getState').mockReturnValue({ ɵrouterPageId: page });
+
+  it('en el paso 2, «Volver» retrocede dos entradas', async () => {
     await render();
-    const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    const go = vi.spyOn(TestBed.inject(Location), 'historyGo').mockImplementation(() => {});
     await goToStep2();
+    atPage(2);
     el.querySelector<HTMLAnchorElement>('a.back')!.click();
     expect(go).toHaveBeenCalledWith(-2);
+  });
+
+  it('entrando directo, en el paso 2, «Volver» va al producto sin salir de la app', async () => {
+    await render();
+    const go = vi.spyOn(TestBed.inject(Location), 'historyGo').mockImplementation(() => {});
+    vi.spyOn(history, 'go').mockImplementation(() => {});
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await goToStep2();
+    // El paso 2 es la segunda entrada: detrás solo está el paso 1, no una página de antes
+    atPage(1);
+    el.querySelector<HTMLAnchorElement>('a.back')!.click();
+    expect(go).not.toHaveBeenCalled();
+    expect(nav).toHaveBeenCalledWith('/product/5');
+  });
+
+  it('viniendo del catálogo, el enlace dice «Volver al catálogo»', async () => {
+    await render(of(sampleProduct()), '/');
+    expect(el.querySelector('a.back')?.textContent).toContain('Volver al catálogo');
+    expect(el.querySelector('a.back')?.getAttribute('href')).toBe('/');
+  });
+
+  it('viniendo del detalle, el enlace dice «Volver al producto»', async () => {
+    await render(of(sampleProduct()), '/product/5');
+    expect(el.querySelector('a.back')?.textContent).toContain('Volver al producto');
   });
 
   it('el código de reserva no usa 0, O, 1, I ni L', async () => {
@@ -133,11 +169,14 @@ describe('Reservation', () => {
     expect(el.textContent).toContain('Elige una hora.');
   });
 
-  it('?paso=2 sin día ni hora cae en el paso 1', async () => {
+  it('?paso=2 sin día ni hora cae en el paso 1 y corrige la URL', async () => {
     await render();
+    const nav = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.componentRef.setInput('paso', '2');
     await stable();
     expect(el.querySelector('input[name="day"]')).not.toBeNull();
+    // Sin esto, elegir la hora saltaría solo al paso 2
+    expect(nav).toHaveBeenCalledWith([], { queryParams: { paso: null }, replaceUrl: true });
   });
 
   it('volver al paso 1 conserva el día y la hora', async () => {

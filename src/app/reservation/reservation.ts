@@ -7,6 +7,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
 import { categoryLabel } from '../core/labels';
+import { SearchState } from '../core/search-state';
 import { DetailState, TITLES, detailResults } from '../product-detail/detail-results';
 import { StateMessage } from '../shared/state-message/state-message';
 import { injectBack } from '../shared/back';
@@ -81,9 +82,12 @@ export class Reservation {
   protected readonly timeGone = signal('');
   protected readonly confirmed = signal<Confirmed | null>(null);
 
-  // El paso 2 se empujó al historial en esta visita (y no llegó por recarga)
-  private pushedStep2 = false;
   private readonly backToProduct = injectBack(() => `/product/${this.id()}`);
+  // Desde «Reservar» de la tarjeta, «Volver» regresa al catálogo; desde el detalle o entrando directo, al producto
+  private readonly fromCatalog = this.router.currentNavigation()?.previousNavigation?.finalUrl?.toString() === '/';
+  private readonly catalogLabel = inject(SearchState).backLabel;
+  protected readonly backLabel = computed(() => (this.fromCatalog ? this.catalogLabel() : 'Volver al producto'));
+  protected readonly backHref = computed(() => (this.fromCatalog ? '/' : `/product/${this.id()}`));
 
   constructor() {
     afterNextRender(() => window.scrollTo(0, 0));
@@ -100,6 +104,13 @@ export class Reservation {
       }
     });
     time.valueChanges.pipe(takeUntilDestroyed()).subscribe((t) => t && this.timeGone.set(''));
+
+    // Un ?paso=2 que cayó en el paso 1 se quita de la URL: si no, elegir la hora saltaría solo al paso 2
+    effect(() => {
+      if (this.paso() === '2' && this.step() === 1) {
+        this.router.navigate([], { queryParams: { paso: null }, replaceUrl: true });
+      }
+    });
 
     const title = inject(Title);
     effect(() => {
@@ -135,7 +146,6 @@ export class Reservation {
       this.host.querySelector<HTMLElement>(`input[name="${day.invalid ? 'day' : 'time'}"]:not(:disabled)`)?.focus();
       return;
     }
-    this.pushedStep2 = true;
     // Sin replaceUrl: el atrás del navegador (o el gesto de Android) vuelve al paso 1
     this.router.navigate([], { queryParams: { paso: 2 } });
   }
@@ -147,12 +157,7 @@ export class Reservation {
 
   protected back(event: MouseEvent) {
     // En el paso 2, un solo atrás llevaría al paso 1: se retroceden las dos entradas
-    if (this.step() === 2 && this.pushedStep2 && !(event.ctrlKey || event.metaKey || event.shiftKey)) {
-      event.preventDefault();
-      history.go(-2);
-    } else {
-      this.backToProduct(event);
-    }
+    this.backToProduct(event, this.step());
   }
 
   protected confirm() {
