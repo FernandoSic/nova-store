@@ -149,7 +149,6 @@
   margin-top: 16px;
 
   .btn { width: 100%; }
-  .btn-accent { order: -1; }
   // «Atrás» es un botón de texto: hay otras tres formas de volver y no compite con «Confirmar»
   .btn-back { border-color: transparent; background: none; color: var(--primary); }
   .btn-back:hover { background: var(--bg); color: var(--primary); }
@@ -344,7 +343,8 @@ dd small { display: block; font: 400 13px/18px var(--ui); color: var(--muted); }
     margin-top: 24px;
 
     .btn { width: auto; }
-    .btn-accent { order: 0; }
+    // En fila, «Atrás» se ve a la izquierda aunque en el HTML vaya después de «Confirmar»
+    .btn-back { order: -1; }
     // El texto de «Atrás» se alinea con el borde del contenido; el padding queda para el hover
     .btn-back { padding: 0 16px; margin-left: -16px; }
   }
