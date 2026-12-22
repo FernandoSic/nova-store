@@ -6,6 +6,7 @@ import { ProductCardSkeleton } from './product-card-skeleton/product-card-skelet
 import { StateMessage } from '../shared/state-message/state-message';
 import { SearchBox } from '../shared/search-box/search-box';
 import { Isotype } from '../shared/isotype/isotype';
+import { PAGE } from '../core/product.service';
 
 @Component({
   selector: 'app-catalog',
@@ -30,6 +31,8 @@ export class Catalog {
   /** Bajó más de dos pantallas: se ofrece volver arriba */
   protected readonly farDown = signal(false);
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
+  /** Las tarjetas se escalonan por página: cada tanda de «Cargar más» empieza su animación desde 0 */
+  protected readonly page = PAGE;
 
   // Los datos viven en CatalogStore; el componente solo los muestra
   protected readonly state = this.store.state;
