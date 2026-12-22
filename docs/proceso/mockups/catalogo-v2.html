@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo v2 | NOVA Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Mockup del catálogo v2 (Prueba técnica II): subtítulo nuevo del hero y tarjeta con descripción y «Reservar».
+  Variantes: sin parámetro (8 tarjetas, la 3.ª agotada) | ?estado=cargando (skeleton nuevo)
+  Tokens, header, hero, buscador, grilla y tarjeta copiados de los estilos reales de la app
+  (styles.scss, catalog.scss, product-card.scss, search-box.scss). Lo que no cambia se ve igual que el sitio v1.
+  La flecha «Volver arriba» se comporta como en la v1: aparece al bajar más de dos pantallas (scrollY > 2 × innerHeight).
+  Con ?flecha se fuerza visible, solo para revisar dónde cae (capturas).
+-->
+<style>
+  @font-face { font-family: 'DejaVu Sans'; font-weight: 400; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf') format('truetype'); }
+  @font-face { font-family: 'DejaVu Sans'; font-weight: 700; src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans-Bold.ttf') format('truetype'); }
+
+  :root {
+    --primary: #174B5B;
+    --secondary: #329D9C;
+    --accent: #E8A23D;
+    --bg: #F4F6F8;
+    --text: #263238;
+    --white: #FFFFFF;
+    --border: #E3E8EC;
+    --muted: #5B6B73;
+    --primary-hover: #123C49;
+    --secondary-tint: rgb(50 157 156 / 12%);
+    --primary-wash: #E7ECEF;
+    --accent-hover: #D6912F;
+    --border-strong: #849096;    /* --muted al 75% sobre blanco: 3.3:1 */
+
+    --ui: 'Inter', system-ui, sans-serif;
+    --gutter: 80px;
+  }
+  @media (max-width: 1023px) { :root { --gutter: 32px; } }
+  @media (max-width: 767px) { :root { --gutter: 16px; } }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 16px/24px var(--ui); color: var(--text); background: var(--bg); min-height: 100dvh; display: flex; flex-direction: column; }
+  main { flex: 1; }
+  img { display: block; max-width: 100%; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .container { max-width: calc(1280px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Botones (styles.scss) */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+    height: 48px; padding: 0 32px; border: 1.5px solid var(--primary); border-radius: 999px;
+    background: var(--white); color: var(--primary); font-weight: 600;
+  }
+  .btn:hover { background: var(--primary); color: var(--white); }
+  .btn { transition: scale 0.1s ease-out, filter 0.1s ease-out; }
+  .btn:active { scale: 0.97; }
+  @media (prefers-reduced-motion: reduce) { .btn:active { scale: none; filter: brightness(0.92); } }
+
+  /* Header: en el catálogo, arriba solo va el logo (el buscador compacto aparece al bajar) */
+  .site-header { position: sticky; top: 0; z-index: 10; background: var(--white); border-bottom: 1px solid var(--border); }
+  .site-header .container { height: 72px; display: flex; align-items: center; gap: 24px; }
+  .site-header a { display: block; padding: 4px 0; flex: none; }
+  .logo { display: block; height: 44px; width: auto; }
+
+  /* Hero (catalog.scss): solo cambia el texto del subtítulo */
+  .hero { position: relative; background: var(--primary); color: var(--white); }
+  .hero .container { position: relative; z-index: 1; padding-top: 72px; }
+  .hero h1 { font: 700 68px/72px var(--ui); letter-spacing: -0.035em; max-width: 11ch; margin-bottom: 16px; text-wrap: balance; }
+  .dot { display: inline-block; width: 0.2em; height: 0.2em; margin-left: 0.06em; border-radius: 50%; background: var(--accent); }
+  .hero p { font-size: 20px; line-height: 30px; color: rgb(255 255 255 / 80%); margin-bottom: 40px; text-wrap: balance; }
+  .mark-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .mark { position: absolute; right: calc(max(var(--gutter), (100% - 1280px) / 2) + 24px); bottom: -150px; height: 520px; color: var(--secondary); background: radial-gradient(closest-side, rgb(50 157 156 / 20%), transparent); }
+  .mark svg { display: block; height: 100%; width: auto; }
+  .mark path { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .mark circle { fill: var(--accent); }
+
+  /* Buscador del hero (search-box.scss) */
+  .hero-search { position: relative; translate: 0 50%; }
+  .search {
+    display: flex; align-items: center; gap: 14px; width: 720px; max-width: 100%; height: 76px; padding: 0 10px 0 14px;
+    border-radius: 999px; background: var(--white); box-shadow: 0 18px 44px rgb(23 75 91 / 28%), 0 2px 6px rgb(23 75 91 / 10%);
+  }
+  .search .icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--secondary-tint); color: var(--primary); }
+  .search input { flex: 1; align-self: stretch; min-width: 0; border: 0; outline: 0; font-size: 18px; color: var(--text); background: none; caret-color: var(--secondary); }
+  .search input::placeholder { color: var(--muted); }
+  .submit { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 22px 0 26px; border: 0; border-radius: 999px; background: var(--accent); color: var(--text); font-size: 17px; font-weight: 600; }
+  .submit .lens { display: none; }
+  .submit:hover { background: var(--accent-hover); }
+
+  /* Catálogo */
+  .catalog { padding: 88px 0 80px; }
+  .catalog-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 4px; margin-bottom: 24px; }
+  .catalog h2 { font: 700 32px/40px var(--ui); letter-spacing: -0.02em; }
+  .catalog h2::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 4px; border-radius: 50%; background: var(--accent); }
+  .count { font-size: 14px; line-height: 20px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+
+  /* ===== Tarjeta v2 =====
+   * <article> con enlace estirado: el ::after del enlace del título cubre la tarjeta, así toda la tarjeta lleva
+   * al detalle y «Reservar» puede ser otro enlace sin anidar un <a> dentro de otro (HTML inválido).
+   */
+  .card {
+    position: relative; height: 100%; display: flex; flex-direction: column; overflow: hidden;
+    border-radius: 16px; background: var(--white); box-shadow: 0 1px 2px rgb(23 75 91 / 6%);
+    transition: box-shadow 0.2s ease-out, scale 0.15s ease-out;
+    container: card / inline-size;
+  }
+  .card:active:not(:has(.reserve:active)) { scale: 0.99; }
+  /* El anillo de foco se dibuja en la tarjeta entera, no solo en el título */
+  .card:has(h3 a:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .card h3 a:focus-visible { outline: none; }
+
+  .card-img { aspect-ratio: 1; background: var(--primary-wash); overflow: hidden; }
+  .card-img img { width: 100%; height: 100%; padding: 6%; object-fit: contain; mix-blend-mode: multiply; transition: scale 0.3s ease-out; }
+
+  /* El cuerpo es contenedor: el pie decide si el botón cabe junto al precio según su ancho real, no el de la pantalla */
+  .card-body { flex: 1; display: flex; flex-direction: column; padding: 14px 16px 16px; container: body / inline-size; }
+  .cat { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 500 13px/20px var(--ui); color: var(--muted); }
+  .cat::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .card h3 { font: 500 16px/24px var(--ui); margin-bottom: 6px; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card h3 a { color: inherit; text-decoration: none; }
+  .card h3 a::after { content: ""; position: absolute; inset: 0; }
+  /* Nuevo: 2 líneas de descripción, en voz baja; ayuda a decidir sin abrir el detalle */
+  .desc { margin-bottom: 14px; font-size: 14px; line-height: 20px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Pie: el precio sigue siendo lo que más pesa; «Reservar» es secundario (contorno), el ámbar queda para el detalle */
+  .foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .price { font: 700 20px/28px var(--ui); color: var(--primary); font-variant-numeric: tabular-nums; }
+  /*
+   * Píldora clara: en reposo, borde gris (--border-strong, 3.3:1: se ve como control, no como deshabilitado).
+   * El precio manda. En hover se rellena de primario: ahí sí es la acción que el usuario está por tomar.
+   */
+  .reserve { position: relative; z-index: 1; height: 36px; padding: 0 14px; gap: 6px; font-size: 14px; border-color: var(--border-strong); }
+  .reserve:hover { border-color: var(--primary); }
+  /* Agotado: la misma huella que el botón, pero hueca (no disponible = punteado sin relleno, igual que los días cerrados de la reservación) */
+  .soldout { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border: 1.5px dashed var(--border-strong); border-radius: 999px; font: 600 14px/20px var(--ui); color: var(--muted); }
+  .soldout::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  /* Si no cabe junto al precio (4 columnas a 1024, 3 en tablet, la fila del celular), baja a todo el ancho: igual en todas las tarjetas */
+  @container body (max-width: 239px) {
+    .foot { flex-direction: column; align-items: stretch; }
+    .reserve, .soldout { width: 100%; }
+  }
+
+  @media (hover: hover) {
+    .card:hover { box-shadow: 0 14px 32px rgb(23 75 91 / 14%); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:hover .card-img img { scale: 1.04; }
+  }
+
+  /* Skeleton v2 (?estado=cargando): misma geometría que la tarjeta */
+  .sk { display: block; border-radius: 6px; background: var(--border); animation: sk-pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes sk-pulse { to { opacity: 0.5; } }
+  .sk-card { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--white); box-shadow: 0 1px 2px rgb(23 75 91 / 6%); container: card / inline-size; }
+  .sk-img { display: block; aspect-ratio: 1; background: var(--primary-wash); }
+  .sk-card .card-body { flex: 1; }
+  .sk-cat { width: 40%; height: 12px; margin: 4px 0 8px; }
+  .sk-line { height: 16px; margin: 4px 0; }
+  .sk-line.short { width: 60%; }
+  .sk-desc { height: 12px; margin: 4px 0; }
+  .sk-desc.short { width: 75%; margin-bottom: 18px; }
+  .sk-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+  .sk-price { width: 80px; height: 20px; }
+  .sk-btn { width: 108px; height: 36px; border-radius: 999px; }
+  @container body (max-width: 239px) {
+    .sk-foot { flex-direction: column; align-items: stretch; }
+    .sk-btn { width: 100%; }
+  }
+  .loading { display: none; }
+  body[data-estado="cargando"] .loading { display: grid; }
+  body[data-estado="cargando"] .ready { display: none; }
+
+  /* Cargar más (catalog.scss) */
+  .more { margin-top: 48px; display: flex; flex-direction: column; align-items: center; }
+  .more p { font-size: 14px; line-height: 20px; color: var(--muted); }
+  .more strong { font-weight: 600; color: var(--text); }
+  .progress { width: 280px; max-width: 100%; height: 4px; margin: 12px 0 20px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .progress span { display: block; height: 100%; border-radius: 2px; background: var(--secondary); }
+
+  /* Volver arriba */
+  .to-top { position: fixed; right: var(--gutter); bottom: 24px; z-index: 5; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--primary); color: var(--white); box-shadow: 0 8px 24px rgb(23 75 91 / 28%); }
+  .to-top:focus-visible { outline-color: var(--accent); }
+  .to-top[hidden] { display: none; }
+
+  /* Footer */
+  .site-footer { background: var(--primary-wash); }
+  .site-footer .container { padding-top: 32px; padding-bottom: 32px; display: flex; justify-content: space-between; align-items: center; }
+  .site-footer svg { height: 40px; width: auto; }
+  .site-footer small { font-size: 14px; line-height: 20px; color: var(--muted); }
+  /* Al final de la página, «Volver arriba» quedaba encima del ©: el footer le deja su lugar */
+  @media (min-width: 768px) { .site-footer .container { padding-right: calc(var(--gutter) + 64px); } }
+
+  /* Laptop chica (1024–1279): el titular sigue en 68 px y la N de 520 px se le montaba encima; con 400 px le deja aire */
+  @media (max-width: 1279px) {
+    .mark { height: 400px; bottom: -115px; }
+  }
+
+  @media (max-width: 1023px) {
+    .hero h1 { font-size: 56px; line-height: 60px; }
+    .mark { height: 360px; bottom: -110px; right: -16px; }
+    .hero p { max-width: calc(100% - 272px); }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 767px) {
+    .site-header .container { height: 64px; gap: 12px; }
+    .logo { height: 36px; }
+    .hero .container { padding-top: 40px; }
+    .hero h1 { font-size: 44px; line-height: 48px; }
+    .hero p { font-size: 16px; line-height: 24px; margin-bottom: 28px; max-width: 26ch; }
+    /* right: 0 y no -20px: la N sigue recortada abajo, pero el punto ámbar entra entero (antes lo cortaba el borde) */
+    .mark { height: 180px; bottom: -36px; right: 0; }
+    .search { height: 60px; padding: 0 6px 0 16px; gap: 8px; }
+    .search .icon { display: none; }
+    .search input { font-size: 16px; }
+    .submit { width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+    .submit span, .submit .arrow { display: none; }
+    .submit .lens { display: block; }
+    .catalog { padding: 64px 0 48px; }
+    .catalog-head { margin-bottom: 16px; }
+    .catalog h2 { font-size: 24px; line-height: 32px; }
+
+    /* Celular: una columna y tarjeta horizontal; la foto a sangre a la izquierda (40%), todo el alto de la tarjeta */
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .card, .sk-card { display: grid; grid-template-columns: 40% minmax(0, 1fr); border-radius: 12px; }
+    /* Nunca menos que un cuadrado (40cqw = el 40% del ancho de la tarjeta); si el texto es más alto, la foto crece con él */
+    .card-img, .sk-img { aspect-ratio: auto; align-self: stretch; min-height: 40cqw; position: relative; }
+    .card-img img { position: absolute; inset: 0; }
+    .card-body { padding: 12px; }
+    .cat { font-size: 12px; line-height: 18px; }
+    .card h3 { font-size: 14px; line-height: 20px; margin-bottom: 4px; }
+    /* En una columna de ~173 px, 2 líneas de descripción solo repiten el título: el celular se recorre por foto, nombre y precio */
+    .desc, .sk-desc { display: none; }
+    .card h3 { margin-bottom: 10px; }
+    .price { font-size: 18px; line-height: 24px; }
+    .reserve, .soldout, .sk-btn { height: 40px; }
+
+    .more { margin-top: 32px; }
+    .more .btn, .progress { width: 100%; }
+    .site-footer .container { flex-direction: column; gap: 12px; padding-top: 24px; padding-bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a href="#" aria-label="NOVA Store, ir al inicio">
+      <svg class="logo" viewBox="10 15 196 64" aria-hidden="true">
+        <rect x="12" y="17" width="60" height="60" rx="13" fill="#174B5B"/>
+        <path d="M28 62 V32 L56 62 V32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="59" cy="27" r="5" fill="#E8A23D"/>
+        <text x="86" y="52" font-family="DejaVu Sans, sans-serif" font-size="33" font-weight="bold" fill="#174B5B" letter-spacing="4">NOVA</text>
+        <text x="89" y="70" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#263238" letter-spacing="6">STORE</text>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="mark-clip"><div class="mark"><svg viewBox="20 18 48 52" aria-hidden="true"><path d="M28 62 V32 L56 62 V32"/><circle cx="59" cy="27" r="5"/></svg></div></div>
+    <div class="container">
+      <h1>Lo nuevo empieza aquí<span class="dot" aria-hidden="true"></span></h1>
+      <!-- Único cambio del hero: explica cómo funciona la tienda antes de que aparezca «Reservar» en las tarjetas -->
+      <p>Resérvalo en línea y recógelo en tienda.</p>
+      <form class="search hero-search" role="search" aria-label="Buscador principal" onsubmit="return false">
+        <span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input type="search" placeholder="Prueba con «phone»" aria-label="Buscar productos">
+        <button type="submit" class="submit" aria-label="Buscar">
+          <span>Buscar</span>
+          <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <svg class="lens" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <section class="catalog">
+    <div class="container">
+      <div class="catalog-head">
+        <h2>Catálogo</h2>
+        <span class="count">194 productos</span>
+      </div>
+
+      <div class="grid ready" id="grid"></div>
+      <div class="grid loading" id="skeletons" aria-hidden="true"></div>
+
+      <div class="more ready">
+        <p>Has visto <strong>8</strong> de <strong>194</strong> productos</p>
+        <div class="progress" role="progressbar" aria-label="Productos vistos" aria-valuemin="0" aria-valuemax="194" aria-valuenow="8"><span style="width: 4.1%"></span></div>
+        <button type="button" class="btn">Cargar más productos</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button type="button" class="to-top" aria-label="Volver arriba" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
+<footer class="site-footer">
+  <div class="container">
+    <svg viewBox="10 15 196 64" role="img" aria-label="NOVA Store">
+      <rect x="12" y="17" width="60" height="60" rx="13" fill="#174B5B"/>
+      <path d="M28 62 V32 L56 62 V32" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="59" cy="27" r="5" fill="#E8A23D"/>
+      <text x="86" y="52" font-family="DejaVu Sans, sans-serif" font-size="33" font-weight="bold" fill="#174B5B" letter-spacing="4">NOVA</text>
+      <text x="89" y="70" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#263238" letter-spacing="6">STORE</text>
+    </svg>
+    <small>© 2026 NOVA Store</small>
+  </div>
+</footer>
+
+<script>
+  // Solo para el mockup. En Angular: @for sobre products() con <app-product-card>.
+  const img = (cat, slug) => `https://cdn.dummyjson.com/product-images/${cat}/${slug}/thumbnail.webp`;
+  const products = [
+    { id: 1, cat: 'Belleza', title: 'Essence Mascara Lash Princess', price: 9.99, thumb: img('beauty', 'essence-mascara-lash-princess'), desc: 'The Essence Mascara Lash Princess is a popular mascara known for its volumizing and lengthening effects. Achieve dramatic lashes with this long-lasting and cruelty-free formula.' },
+    { id: 2, cat: 'Belleza', title: 'Eyeshadow Palette with Mirror', price: 19.99, thumb: img('beauty', 'eyeshadow-palette-with-mirror'), desc: "The Eyeshadow Palette with Mirror offers a versatile range of eyeshadow shades for creating stunning eye looks. With a built-in mirror, it's convenient for on-the-go makeup application." },
+    { id: 3, cat: 'Belleza', title: 'Powder Canister', price: 14.99, thumb: img('beauty', 'powder-canister'), out: true, desc: 'The Powder Canister is a finely milled setting powder designed to set makeup and control shine. With a lightweight and translucent formula, it provides a smooth and matte finish.' },
+    { id: 4, cat: 'Belleza', title: 'Red Lipstick', price: 12.99, thumb: img('beauty', 'red-lipstick'), desc: 'The Red Lipstick is a classic and bold choice for adding a pop of color to your lips. With a creamy and pigmented formula, it provides a vibrant and long-lasting finish.' },
+    { id: 5, cat: 'Belleza', title: 'Red Nail Polish', price: 8.99, thumb: img('beauty', 'red-nail-polish'), desc: 'The Red Nail Polish offers a rich and glossy red hue for vibrant and polished nails. With a quick-drying formula, it provides a salon-quality finish at home.' },
+    { id: 6, cat: 'Fragancias', title: 'Calvin Klein CK One', price: 49.99, thumb: img('fragrances', 'calvin-klein-ck-one'), desc: "CK One by Calvin Klein is a classic unisex fragrance, known for its fresh and clean scent. It's a versatile fragrance suitable for everyday wear." },
+    { id: 7, cat: 'Fragancias', title: 'Chanel Coco Noir Eau De', price: 129.99, thumb: img('fragrances', 'chanel-coco-noir-eau-de'), desc: 'Coco Noir by Chanel is an elegant and mysterious fragrance, featuring notes of grapefruit, rose, and sandalwood. Perfect for evening occasions.' },
+    { id: 8, cat: 'Fragancias', title: "Dior J'adore", price: 89.99, thumb: img('fragrances', "dior-j'adore"), desc: "J'adore by Dior is a luxurious and floral fragrance, known for its blend of ylang-ylang, rose, and jasmine. It embodies femininity and sophistication." },
+  ];
+  const usd = n => 'US$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
+  const calendar = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+
+  document.getElementById('grid').innerHTML = products.map(p => `
+    <article class="card">
+      <div class="card-img"><img src="${p.thumb}" width="300" height="300" alt=""></div>
+      <div class="card-body">
+        <span class="cat">${p.cat}</span>
+        <h3 lang="en"><a href="detalle-v2.html${p.out ? '?estado=agotado' : ''}">${p.title}</a></h3>
+        <p class="desc" lang="en">${p.desc}</p>
+        <div class="foot">
+          <span class="price">${usd(p.price)}</span>
+          ${p.out
+            ? '<span class="soldout">Agotado</span>'
+            : `<a class="btn reserve" href="reservacion.html" aria-label="Reservar ${p.title.replace(/"/g, '&quot;')}">${calendar}Reservar</a>`}
+        </div>
+      </div>
+    </article>`).join('');
+
+  document.getElementById('skeletons').innerHTML = Array.from({ length: 8 }, () => `
+    <div class="sk-card">
+      <span class="sk-img"></span>
+      <div class="card-body">
+        <span class="sk sk-cat"></span>
+        <span class="sk sk-line"></span>
+        <span class="sk sk-line short"></span>
+        <span class="sk sk-desc"></span>
+        <span class="sk sk-desc short"></span>
+        <div class="sk-foot"><span class="sk sk-price"></span><span class="sk sk-btn"></span></div>
+      </div>
+    </div>`).join('');
+
+  const params = new URLSearchParams(location.search);
+  const estado = params.get('estado');
+  if (estado) document.body.dataset.estado = estado;
+
+  // Igual que la v1 (catalog.ts, farDown): la flecha aparece tras bajar más de dos pantallas
+  const toTop = document.querySelector('.to-top');
+  const onScroll = () => { toTop.hidden = !params.has('flecha') && scrollY <= innerHeight * 2; };
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
+</script>
+</body>
+</html>
