@@ -1,5 +1,7 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Location } from '@angular/common';
+import { Navigation, Router, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { Product } from '../core/product.model';
 import { ProductService } from '../core/product.service';
@@ -30,5 +32,16 @@ describe('ProductDetail', () => {
     const el = await render(sampleProduct({ availabilityStatus: 'Out of Stock', stock: 0 }));
     expect(el.querySelector('a.btn-accent')).toBeNull();
     expect(el.textContent).toContain('Agotado: por ahora no se puede reservar.');
+  });
+
+  it('agotado: «Ver el catálogo» retrocede en el historial para conservar el scroll', async () => {
+    const el = await render(sampleProduct({ availabilityStatus: 'Out of Stock', stock: 0 }));
+    // Simula que se llegó al detalle desde el catálogo
+    Object.defineProperty(TestBed.inject(Router), 'lastSuccessfulNavigation', {
+      value: signal({ previousNavigation: {} } as Navigation),
+    });
+    const back = vi.spyOn(TestBed.inject(Location), 'back').mockImplementation(() => {});
+    [...el.querySelectorAll<HTMLAnchorElement>('.buy a')].find((a) => a.textContent!.includes('Ver el catálogo'))!.click();
+    expect(back).toHaveBeenCalledTimes(1);
   });
 });
