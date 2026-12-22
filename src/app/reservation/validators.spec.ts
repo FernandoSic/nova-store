@@ -2,7 +2,7 @@ import { FormControl } from '@angular/forms';
 import { guatemalaPhone, personName } from './validators';
 
 describe('guatemalaPhone', () => {
-  it.each(['5555 1234', '5555-1234', '22223333', '+502 5555 1234'])('acepta %s', (value) => {
+  it.each(['5555 1234', '5555-1234', '22223333', '+502 5555 1234', '(502) 5555-1234', '5555.1234'])('acepta %s', (value) => {
     expect(guatemalaPhone(new FormControl(value))).toBeNull();
   });
 
