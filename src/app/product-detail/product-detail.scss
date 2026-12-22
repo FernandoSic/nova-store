@@ -55,9 +55,10 @@
 
 .thumbs { display: flex; gap: 12px; margin-top: 16px; }
 
+// Se achican con 6 fotos (vehículos) pero siguen cuadradas
 .thumb {
-  width: 72px;
-  height: 72px;
+  flex: 0 1 72px;
+  aspect-ratio: 1;
   padding: 0;
   border-radius: 8px;
   overflow: hidden;
@@ -109,25 +110,46 @@ h1 { font: 700 40px/48px var(--ui); letter-spacing: -0.02em; text-wrap: balance;
   small { font-size: inherit; font-weight: 400; color: var(--muted); }
 }
 
+/* Caja de reserva: precio, disponibilidad y la acción principal de la pantalla */
+.buy {
+  margin-top: 28px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--bg);
+
+  .btn { width: 100%; margin-top: 20px; }
+  // Agotado: el precio baja a gris porque no se puede usar
+  &.out .price { color: var(--muted); }
+}
+
+.help {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* El título es el protagonista; el precio lo sigue un paso más abajo */
 .price {
-  margin-top: 28px;
   font: 700 32px/40px var(--ui);
   letter-spacing: -0.02em;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 
+// El punto acompaña a la primera línea: el mensaje de agotado ocupa 2 en el celular
 .stock {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
 
-  &::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); }
+  &::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--secondary); }
   &[data-level="low"]::before { background: var(--accent); }
   &[data-level="out"] { color: var(--muted); }
   &[data-level="out"]::before { background: var(--muted); }
@@ -146,8 +168,11 @@ h2 { font: 600 14px/20px var(--ui); color: var(--muted); margin-bottom: 8px; }
 .sk-cat { width: 96px; height: 14px; margin: 4px 0 14px; }
 .sk-title { width: 70%; height: 40px; }
 .sk-meta { width: 180px; height: 14px; margin-top: 18px; }
-.sk-price { width: 200px; height: 32px; margin-top: 32px; }
-.sk-stock { width: 96px; height: 14px; margin-top: 14px; }
+.sk-buy { margin-top: 28px; padding: 24px; border-radius: 12px; background: var(--bg); }
+.sk-price { width: 200px; height: 32px; margin: 4px 0; }
+.sk-stock { width: 96px; height: 14px; margin-top: 10px; }
+.sk-btn { height: 48px; margin-top: 20px; border-radius: 999px; }
+.sk-help { width: 70%; height: 14px; margin: 13px auto 3px; }
 .sk-h2 { width: 180px; height: 14px; margin: 3px 0 11px; }
 .sk-line { height: 14px; margin-bottom: 12px; }
 .sk-line.short { width: 55%; }
@@ -157,6 +182,9 @@ h2 { font: 600 14px/20px var(--ui); color: var(--muted); margin-bottom: 8px; }
   .product { gap: 32px; padding: 24px; }
   h1 { font-size: 32px; line-height: 40px; }
   .price { font-size: 28px; line-height: 36px; }
+  .buy { padding: 20px; }
+  // La columna no da para la etiqueta larga: queda «Reservar» y la ayuda dice el resto
+  .long { display: none; }
 }
 
 @media (max-width: 767px) {
@@ -171,15 +199,53 @@ h2 { font: 600 14px/20px var(--ui); color: var(--muted); margin-bottom: 8px; }
   }
   .product-state { padding: 40px 16px 48px; }
   .thumbs { gap: 8px; margin-top: 12px; }
-  .thumb { width: 64px; height: 64px; }
+  .thumb { flex-basis: 64px; }
   .info { padding-top: 0; }
   h1 { font-size: 24px; line-height: 32px; }
-  .price { margin-top: 20px; font-size: 22px; line-height: 28px; }
   hr { margin: 24px 0; }
-  .btn { width: 100%; }
+  .product-state .btn { width: 100%; }
+
+  /*
+   * La caja queda fija abajo mientras no se llega a ella: el botón se ve desde que carga la página.
+   * Sticky y no fixed: al llegar se acomoda en su lugar y no tapa el footer.
+   * Ningún ancestro puede tener overflow: hidden, o el sticky deja de funcionar.
+   */
+  .buy {
+    position: sticky;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 12px 12px 12px 16px;
+    box-shadow: 0 8px 24px rgb(23 75 91 / 16%), 0 0 0 1px var(--border);
+
+    .btn-accent { width: auto; flex: none; margin-top: 0; padding: 0 16px; }
+
+    // Agotado no tiene acción: la caja no necesita quedarse fija
+    &.out { position: static; flex-direction: column; align-items: stretch; box-shadow: none; }
+    &.out .btn { margin-top: 4px; }
+  }
+  .figures { flex: 1; min-width: 0; }
+  .price { font-size: 20px; line-height: 28px; letter-spacing: -0.01em; white-space: nowrap; }
+  .stock { margin-top: 0; font-size: 13px; line-height: 18px; }
+  .stock::before { margin-top: 5px; }
+  .help { display: none; }
+
   .sk-line.m { display: block; }
   .sk-thumbs { gap: 8px; margin-top: 12px; }
   .sk-thumbs .sk { width: 64px; height: 64px; }
   .sk-title { height: 28px; }
-  .sk-price { height: 24px; margin-top: 24px; }
+  // El skeleton imita la barra fija: misma fila y mismo lugar, así no salta al cargar
+  .sk-buy { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 8px; margin-top: 20px; padding: 12px 12px 12px 16px; }
+  .sk-buy .sk-price { width: 120px; height: 24px; margin: 0; }
+  .sk-buy .sk-stock,
+  .sk-help { display: none; }
+  .sk-buy .sk-btn { width: 120px; margin: 0 0 0 auto; }
+}
+
+// Bajo 390 px, «US$36,999.99» (vehículos) chocaba con el botón: se va el ícono y queda el texto
+@media (max-width: 389px) {
+  .buy .btn-accent svg { display: none; }
 }

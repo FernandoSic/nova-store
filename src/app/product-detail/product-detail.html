@@ -24,8 +24,12 @@
           <span class="sk sk-cat"></span>
           <span class="sk sk-title"></span>
           <span class="sk sk-meta"></span>
-          <span class="sk sk-price"></span>
-          <span class="sk sk-stock"></span>
+          <div class="sk-buy">
+            <span class="sk sk-price"></span>
+            <span class="sk sk-stock"></span>
+            <span class="sk sk-btn"></span>
+            <span class="sk sk-help"></span>
+          </div>
           <hr />
           <span class="sk sk-h2"></span>
           <span class="sk sk-line"></span>
@@ -80,8 +84,24 @@
             </span>
           </div>
 
-          <p class="price">{{ p.price | currency: 'USD' : 'US$' }}</p>
-          <p class="stock" [attr.data-level]="stock.level">{{ stock.text }}</p>
+          <!-- Precio, disponibilidad y la acción principal, juntos en una sola decisión -->
+          <div class="buy" [class.out]="stock.level === 'out'">
+            <div class="figures">
+              <p class="price">{{ p.price | currency: 'USD' : 'US$' }}</p>
+              <p class="stock" [attr.data-level]="stock.level">
+                {{ stock.level === 'out' ? 'Agotado: por ahora no se puede reservar.' : stock.text }}
+              </p>
+            </div>
+            @if (stock.level === 'out') {
+              <a class="btn" routerLink="/">Ver el catálogo</a>
+            } @else {
+              <a class="btn btn-accent" [routerLink]="['/product', p.id, 'reservar']">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+                <span>Reservar<span class="long"> y recoger en tienda</span></span>
+              </a>
+              <p class="help">Elige día y hora. Pagas al recogerlo en tienda.</p>
+            }
+          </div>
 
           <hr />
 
