@@ -8,6 +8,13 @@ export type DetailState =
   | { status: 'not-found' }
   | { status: 'error' };
 
+/** Título de la pestaña para cada estado sin producto; lo usan el detalle y la reservación. */
+export const TITLES: Record<Exclude<DetailState['status'], 'ready'>, string> = {
+  loading: 'Cargando producto…',
+  'not-found': 'Producto no encontrado',
+  error: 'Error al cargar el producto',
+};
+
 interface DetailApi {
   getById(id: string): Observable<Product>;
 }

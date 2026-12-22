@@ -20,6 +20,9 @@
   --primary-hover: #123C49;
   --secondary-tint: rgb(50 157 156 / 12%);
   --primary-wash: #E7ECEF;     /* primario al 6% sobre --bg: footer y escenario de las fotos */
+  --accent-hover: #D6912F;     /* 5:1 con --text */
+  --error: #B42318;            /* 6.6:1 sobre blanco; solo en los errores de los campos */
+  --border-strong: #849096;    /* --muted al 75% sobre blanco (3.3:1): el contorno de un campo de texto pide 3:1 */
 
   --ui: 'Inter', system-ui, sans-serif;
   --gutter: 80px;
@@ -81,6 +84,7 @@ button { font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   text-decoration: none;
   height: 48px;
   padding: 0 32px;
@@ -90,7 +94,14 @@ button { font: inherit; cursor: pointer; }
   color: var(--primary);
   font-weight: 600;
 
+  transition: scale 0.1s ease-out, filter 0.1s ease-out;
+
   &:hover { background: var(--primary); color: var(--white); }
+  // Al tocar, el botón se hunde un poco: el toque no se siente muerto. Con reducir movimiento, solo se oscurece
+  &:active { scale: 0.97; }
+  @media (prefers-reduced-motion: reduce) {
+    &:active { scale: none; filter: brightness(0.92); }
+  }
 }
 
 .btn-primary {
@@ -98,6 +109,22 @@ button { font: inherit; cursor: pointer; }
   color: var(--white);
 
   &:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+}
+
+/* La acción principal de cada pantalla: texto oscuro sobre ámbar (6:1); nunca texto ámbar sobre blanco */
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+
+  &:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--text); }
+}
+
+/* Comprobante impreso: el header y el footer son de otros componentes, por eso va aquí y no en reservation.scss */
+@media print {
+  // !important: el :host { display: block } del header compila a app-header[_nghost-…], que gana en especificidad
+  app-header, app-footer { display: none !important; }
+  body { background: #fff; }
 }
 
 /* Bloque de skeleton: pulso suave para que la carga no parezca congelada; cada componente le da su tamaño */

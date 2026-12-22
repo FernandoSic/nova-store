@@ -1,0 +1,424 @@
+/* Banda y regreso: los mismos del detalle (los estilos de cada componente están encapsulados) */
+.band {
+  background: var(--primary);
+
+  .container { padding-top: 32px; padding-bottom: 128px; }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 600 14px/20px var(--ui);
+  color: var(--white);
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  &:focus-visible { border-radius: 4px; outline-color: var(--accent); }
+}
+
+/* Ficha blanca montada sobre la banda */
+.sheet {
+  position: relative;
+  z-index: 1;
+  margin-top: -96px;
+  margin-bottom: 80px;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(23 75 91 / 8%);
+  scroll-margin-top: 88px;
+
+  &:focus { outline: none; }
+}
+
+.sheet-state { padding: 64px 32px 72px; }
+
+[tabindex="-1"]:focus { outline: none; }
+
+/* Producto elegido */
+.item { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.item .thumb { flex: none; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; background: var(--primary-wash); }
+.item .thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.item .text { min-width: 0; flex: 1; }
+
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14px/20px var(--ui);
+  color: var(--muted);
+
+  &::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+}
+
+/* Franja = contexto (el usuario ya viene del detalle): en voz baja, para que la pregunta del paso mande */
+.item h1 { font: 600 18px/26px var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .price { margin-left: auto; font: 600 18px/26px var(--ui); font-variant-numeric: tabular-nums; }
+
+/* Escritorio: el progreso sube a la fila de la franja; en una laptop el botón del panel se ve sin scroll */
+@media (min-width: 1024px) {
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .head .item { flex: 1; min-width: 0; padding-bottom: 0; border-bottom: 0; }
+  // El precio queda solo en el resumen, donde ya va destacado
+  .head .item .price { display: none; }
+  .head .progress { margin: 0; }
+  .head .progress .line { flex: none; width: 96px; }
+}
+
+/* Progreso: activo en primario, completado con ✓ (y es botón para volver), pendiente atenuado */
+.progress { display: flex; align-items: flex-start; list-style: none; padding: 0; margin: 24px 0 0; }
+.progress li { display: flex; }
+
+.progress .line {
+  position: relative;
+  overflow: hidden;
+  flex: 0 1 112px;
+  height: 2px;
+  margin: 21px -16px 0;
+  border-radius: 1px;
+  background: var(--border);
+
+  // Se llena de izquierda a derecha al avanzar: el cambio se ve pasar
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--secondary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+.sheet[data-paso="2"] .progress .line::after { transform: scaleX(1); }
+
+.progress .mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 600 14px/20px var(--ui);
+}
+.progress .n {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.progress [aria-current="step"] { color: var(--text); }
+.progress [aria-current="step"] .n { background: var(--primary); border-color: var(--primary); color: var(--white); }
+.progress .done-step { color: var(--text); cursor: pointer; }
+.progress .done-step:hover { background: var(--bg); }
+// ✓ en primario sobre el tinte: 8.4:1 (en secundario quedaba en 2.9:1, bajo el 3:1 de un ícono de estado)
+.progress .done-step .n { background: var(--secondary-tint); border-color: transparent; color: var(--primary); }
+// El ✓ entra con un pop pequeño cuando el paso se completa (el botón se crea en ese momento)
+.progress .done-step .n svg { animation: check-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards; }
+
+/* Paso + resumen: grilla por áreas para que en el celular el resumen quede entre los campos y los botones */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas: "main side";
+  column-gap: 56px;
+  align-items: start;
+  padding-top: 28px;
+}
+.panel { grid-area: main; }
+// Resumen + botón fijos a la derecha: en una laptop el botón nunca queda bajo el pliegue
+.side { grid-area: side; position: sticky; top: 96px; }
+.summary { grid-area: sum; }
+
+.actions-bar {
+  grid-area: act;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+
+  .btn { width: 100%; }
+  .btn-accent { order: -1; }
+  // «Atrás» es un botón de texto: hay otras tres formas de volver y no compite con «Confirmar»
+  .btn-back { border-color: transparent; background: none; color: var(--primary); }
+  .btn-back:hover { background: var(--bg); color: var(--primary); }
+}
+
+.step-head { font: 700 26px/34px var(--ui); letter-spacing: -0.02em; margin-bottom: 20px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset + fieldset { margin-top: 28px; }
+legend { font: 600 15px/20px var(--ui); margin-bottom: 12px; padding: 0; }
+
+/* Chips: radios nativos con estilo; el input queda encima, invisible, y conserva teclado y lector */
+.chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: scale 0.1s ease-out, filter 0.1s ease-out;
+
+  input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: inherit; }
+
+  &:hover { border-color: var(--secondary); }
+  &:has(input:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+  &:has(input:checked) { background: var(--primary); border-color: var(--primary); color: var(--white); }
+  &:has(input:checked) small { color: rgb(255 255 255 / 80%); }
+  &:active:not(:has(input:disabled)) { scale: 0.97; }
+  // No disponible = borde punteado sin relleno (la misma regla que «Agotado» en la tarjeta)
+  &:has(input:disabled) { cursor: not-allowed; background: none; border-style: dashed; border-color: var(--border); color: var(--muted); }
+  // Con error, los chips libres también avisan, no solo el mensaje bajo el grupo
+  &:has(input[aria-invalid="true"]):not(:has(input:disabled)) { border-color: rgb(180 35 24 / 55%); }
+}
+
+.days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.day { height: 80px; gap: 2px; }
+.day small { font: 500 13px/16px var(--ui); color: var(--muted); }
+.day b { font: 700 22px/28px var(--ui); font-variant-numeric: tabular-nums; }
+.day:has(input:disabled) b { font-weight: 500; }
+
+.times { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.time { height: 48px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.time:has(input:disabled) span { text-decoration: line-through; font-weight: 500; }
+
+.hint { color: var(--muted); padding: 12px 16px; border-radius: 12px; background: var(--bg); }
+// Explica el tachado y el horario corto del sábado: cada estado no disponible dice por qué
+.time-note { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
+// La hora elegida no existe el día nuevo: aviso informativo, no error (no fue culpa del usuario)
+.notice { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--secondary-tint); font: 500 14px/20px var(--ui); color: var(--primary); }
+
+/* Campos */
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field label { display: block; font: 600 14px/20px var(--ui); margin-bottom: 6px; }
+// La ayuda va bajo el campo; con error, el mensaje (que ya trae el ejemplo) la reemplaza
+.field .help { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.field.invalid .help { display: none; }
+
+.field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+
+  &:hover { border-color: var(--muted); }
+  &:focus { outline: 0; border-color: var(--secondary); box-shadow: 0 0 0 3px rgb(50 157 156 / 20%); }
+}
+.invalid input { border-color: var(--error); }
+// Con foco, el campo inválido no pierde el rojo: el anillo cambia de tono, no de significado
+.invalid input:focus { border-color: var(--error); box-shadow: 0 0 0 3px rgb(180 35 24 / 15%); }
+
+.error { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 500 14px/20px var(--ui); color: var(--error); }
+.error svg { flex: none; }
+
+/* Resumen */
+.summary { padding: 24px; border-radius: 12px; background: var(--bg); }
+.sum-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.summary h2 { font: 600 18px/26px var(--ui); }
+.summary dl { display: grid; gap: 12px; margin: 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 15px; line-height: 22px; }
+dt { flex: none; color: var(--muted); }
+dd { margin: 0; font-weight: 600; text-align: right; }
+// La etiqueta del día viene en minúscula ('martes 22 de diciembre'); como valor suelto va con mayúscula
+.cap::first-letter { text-transform: uppercase; }
+// Dirección bajo el nombre de la tienda: un retiro en tienda necesita el dónde
+dd small { display: block; font: 400 13px/18px var(--ui); color: var(--muted); }
+.summary dd.empty { font-weight: 400; color: var(--muted); }
+// 44 px de área táctil; el margen negativo evita que empuje el título
+.summary .change {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  margin: -11px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: 600 14px/22px var(--ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.summary .total { padding-top: 12px; border-top: 1px solid var(--border); }
+.summary .total dd { color: var(--primary); font-size: 18px; }
+.summary .note { margin-top: 16px; font-size: 13px; line-height: 18px; color: var(--muted); }
+
+/* Al recoger (paso 2, escritorio): llena el hueco bajo los campos con lo que hay que saber antes de confirmar */
+.pickup { display: none; }
+
+/* Confirmación */
+.done { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 520px; margin: 0 auto; padding: 24px 0 8px; }
+// Éxito: círculo secundario relleno con el check en blanco (3.3:1)
+.check { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--secondary); color: var(--white); margin-bottom: 20px; }
+.done h1 { font: 700 32px/40px var(--ui); letter-spacing: -0.02em; margin-bottom: 8px; }
+.done .lead { color: var(--muted); max-width: 44ch; margin-bottom: 24px; text-wrap: pretty; }
+.code { width: 100%; padding: 16px; border: 2px dashed var(--secondary); border-radius: 12px; margin-bottom: 24px; }
+.code small { display: block; font: 500 13px/16px var(--ui); color: var(--muted); margin-bottom: 4px; }
+.code strong { font: 700 28px/36px var(--ui); letter-spacing: 0.04em; color: var(--primary); }
+.done dl { width: 100%; display: grid; gap: 10px; text-align: left; margin: 0 0 32px; }
+.done .row { padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.done .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.print-logo { display: none; }
+
+/*
+ * Cierre del flujo: el círculo entra con una escala suave y el check se dibuja como la N del isotipo.
+ * "backwards": si la animación no corre, se ve el estado final. Con reducir movimiento, solo un fundido.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .check { animation: check-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .check path { stroke-dasharray: 1; animation: check-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.25s backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .done { animation: fade 0.4s ease-out backwards; }
+  .progress .line::after { transition: none; }
+  .progress .done-step .n svg { animation: none; }
+  .chip:active:not(:has(input:disabled)) { scale: none; filter: brightness(0.92); }
+}
+@keyframes check-pop { from { scale: 0.6; opacity: 0; } }
+@keyframes check-draw { from { stroke-dashoffset: 1; } }
+@keyframes fade { from { opacity: 0; } }
+
+/* Skeleton: franja más dos filas de chips */
+.sk.thumb { width: 72px; height: 72px; border-radius: 8px; background: var(--primary-wash); }
+.sk-cat { width: 96px; height: 14px; margin-bottom: 10px; }
+.sk-title { width: 50%; height: 20px; }
+.sk-chips { margin-top: 28px; }
+.sk.day, .sk.time { border-radius: 12px; }
+
+@media (min-width: 1024px) {
+  .fields { grid-template-columns: 1fr; max-width: 440px; }
+  .pickup { display: block; max-width: 440px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .pickup h3 { font: 600 15px/20px var(--ui); margin-bottom: 10px; }
+  .pickup ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .pickup li { display: flex; gap: 10px; font-size: 14px; line-height: 20px; color: var(--muted); }
+  .pickup li::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--secondary); }
+  // Laptop (1366×768 deja ~650 px útiles): banda y ficha más compactas para que «Continuar» y las horas entren sin scroll
+  .band .container { padding-top: 24px; padding-bottom: 88px; }
+  .sheet { margin-top: -72px; }
+  .layout { padding-top: 20px; }
+  .day { height: 68px; }
+  .actions-bar .btn-back { height: 44px; }
+}
+
+// 1024–1279: el panel de 360 px era más ancho que la columna del paso; la pregunta debe mandar
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 32px; }
+}
+
+// Tablet: la acción fuerte del paso no puede quedar chica a la izquierda
+@media (min-width: 768px) and (max-width: 1023px) {
+  .actions-bar .btn:not(.btn-back) { flex: 1; }
+}
+
+@media (max-width: 1023px) {
+  .sheet { padding: 24px; }
+  // Una columna; el resumen solo aparece en el paso 2, como repaso antes de confirmar
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "sum" "act"; }
+  .side { display: contents; }
+  .summary { display: none; margin-top: 24px; }
+  .sheet[data-paso="2"] .summary { display: block; }
+
+  .actions-bar {
+    flex-direction: row;
+    margin-top: 24px;
+
+    .btn { width: auto; }
+    .btn-accent { order: 0; }
+    // El texto de «Atrás» se alinea con el borde del contenido; el padding queda para el hover
+    .btn-back { padding: 0 16px; margin-left: -16px; }
+  }
+}
+
+@media (max-width: 767px) {
+  .band .container { padding-top: 16px; padding-bottom: 72px; }
+  .sheet { padding: 16px; margin-top: -56px; margin-bottom: 48px; border-radius: 12px; scroll-margin-top: 72px; }
+  .sheet-state { padding: 40px 16px 48px; }
+
+  // Franja compacta: en el celular cada paso debe caber en una pantalla
+  .item { gap: 12px; padding-bottom: 12px; }
+  .item .thumb, .sk.thumb { width: 48px; height: 48px; border-radius: 6px; }
+  .item .cat { font-size: 13px; line-height: 16px; }
+  .item h1 { font-size: 16px; line-height: 22px; }
+  .item .price { font-size: 15px; line-height: 22px; }
+
+  .progress { margin-top: 12px; }
+  .progress .mark { width: 80px; font-size: 13px; line-height: 16px; gap: 4px; }
+  .progress .n { width: 30px; height: 30px; font-size: 14px; }
+  .progress .line { flex-basis: 72px; margin: 18px -14px 0; }
+
+  .layout { padding-top: 16px; }
+  .step-head { font-size: 20px; line-height: 28px; margin-bottom: 12px; }
+  fieldset + fieldset { margin-top: 16px; }
+  legend { font-size: 14px; margin-bottom: 8px; }
+
+  // Días en una fila con scroll horizontal; la fila se sale hasta el borde de la ficha para que se note que sigue
+  .days { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 3px 16px 6px; scrollbar-width: none; }
+  .day { flex: none; width: 64px; height: 72px; scroll-snap-align: start; scroll-margin-left: 16px; }
+  .times { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .time { height: 44px; }
+  .fields { grid-template-columns: 1fr; }
+
+  // Resumen compacto: el paso 2 (campos + resumen) cabe casi completo sobre la barra fija
+  .summary { padding: 14px 16px; margin-top: 16px; }
+  .summary dl { gap: 8px; }
+  .summary .total { padding-top: 8px; }
+  .sum-head { margin-bottom: 10px; }
+  .summary .note { margin-top: 10px; }
+
+  // Botones fijos abajo, al alcance del pulgar. Sticky y no fixed: no sale de la ficha ni tapa el footer
+  .actions-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 16px -16px -16px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 12px 12px;
+    background: var(--white);
+    box-shadow: 0 -6px 16px rgb(23 75 91 / 6%);
+
+    .btn { flex: 1; padding: 0 16px; }
+    // Texto a la izquierda, con área táctil de 48 px; «Confirmar» toma el resto de la barra
+    .btn-back { flex: none; min-width: 88px; padding: 0 12px; margin-left: -12px; }
+  }
+  // Mientras se escribe, la barra se suelta: con el teclado abierto no le quita espacio al campo
+  .sheet:has(.field input:focus) .actions-bar { position: static; }
+
+  .done h1 { font-size: 24px; line-height: 32px; }
+  .done .actions { flex-direction: column; align-self: stretch; }
+  .done .actions .btn { width: 100%; }
+}
+
+/* Comprobante impreso: sin banda ni botones, la ficha sin sombra y a todo el ancho (el header y el footer, en styles.scss) */
+@media print {
+  .band, .done .actions { display: none; }
+  .sheet { margin: 0; padding: 0; box-shadow: none; }
+  .print-logo { display: block; height: 48px; margin-bottom: 32px; }
+  .check, .check path { animation: none; }
+  /*
+   * El navegador no imprime fondos por defecto: el check pasa a contorno y todo se marca con texto y bordes,
+   * que sí se imprimen. Se quedan los colores de marca (el PDF se mira en el celular);
+   * en una impresora en blanco y negro salen como grises oscuros y siguen legibles.
+   */
+  .check { background: none; border: 2px solid var(--secondary); color: var(--secondary); }
+}

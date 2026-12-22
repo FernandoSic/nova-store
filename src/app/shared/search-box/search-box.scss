@@ -80,7 +80,7 @@ input {
   font-weight: 600;
 
   .lens { display: none; }
-  &:hover { background: #D6912F; }
+  &:hover { background: var(--accent-hover); }
 }
 
 /* Compacto (header): discreto, sin sombra ni botón; vive sobre el blanco del header */

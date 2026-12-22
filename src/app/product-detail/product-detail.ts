@@ -9,13 +9,7 @@ import { SearchState } from '../core/search-state';
 import { availabilityLabel, categoryLabel } from '../core/labels';
 import { StateMessage } from '../shared/state-message/state-message';
 import { injectBack } from '../shared/back';
-import { DetailState, detailResults } from './detail-results';
-
-const TITLES: Record<Exclude<DetailState['status'], 'ready'>, string> = {
-  loading: 'Cargando producto…',
-  'not-found': 'Producto no encontrado',
-  error: 'Error al cargar el producto',
-};
+import { DetailState, TITLES, detailResults } from './detail-results';
 
 @Component({
   selector: 'app-product-detail',

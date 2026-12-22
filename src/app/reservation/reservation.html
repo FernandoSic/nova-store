@@ -1,0 +1,249 @@
+<div class="band">
+  <div class="container">
+    @if (state().status === 'loading' || state().status === 'ready') {
+      <a class="back" [href]="'/product/' + id()" (click)="back($event)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        <span>Volver al producto</span>
+      </a>
+    }
+  </div>
+</div>
+
+<div class="container">
+  @let s = state();
+  <article class="sheet" [class.sheet-state]="s.status === 'not-found' || s.status === 'error'" [attr.data-paso]="step()" tabindex="-1">
+    @switch (s.status) {
+      @case ('loading') {
+        <p class="sr-only" role="status">Cargando producto…</p>
+        <div class="item" aria-hidden="true">
+          <span class="sk thumb"></span>
+          <div class="text"><span class="sk sk-cat"></span><span class="sk sk-title"></span></div>
+        </div>
+        <div class="sk-chips days" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) { <span class="sk day"></span> }
+        </div>
+        <div class="sk-chips times" aria-hidden="true">
+          @for (i of [1, 2, 3, 4, 5]; track i) { <span class="sk time"></span> }
+        </div>
+      }
+
+      @case ('ready') {
+        @let p = s.product;
+        @if (confirmed(); as c) {
+          <!-- Confirmación: reemplaza el stepper dentro de la misma ficha -->
+          <section class="done" aria-labelledby="h-done">
+            <app-logo class="print-logo" label="NOVA Store" />
+            <div class="check" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg>
+            </div>
+            <h1 id="h-done" tabindex="-1">¡Reserva confirmada!</h1>
+            <p class="lead">Te esperamos, {{ c.name }}. Presenta este código y paga al recoger tu producto.</p>
+            <div class="code"><small>Código de reserva</small><strong>{{ c.code }}</strong></div>
+            <dl>
+              <div class="row"><dt>Producto</dt><dd lang="en">{{ p.title }}</dd></div>
+              <div class="row"><dt>A nombre de</dt><dd>{{ c.name }}</dd></div>
+              <div class="row"><dt>Día</dt><dd class="cap">{{ c.dayLabel }}</dd></div>
+              <div class="row"><dt>Hora</dt><dd>{{ c.time }}</dd></div>
+              <div class="row"><dt>Recoges en</dt><dd>Tienda NOVA Store<small>4a av. 12-30, zona 10</small></dd></div>
+              <div class="row"><dt>A pagar en tienda</dt><dd>{{ p.price | currency: 'USD' : 'US$' }}</dd></div>
+            </dl>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" (click)="print()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                Guardar comprobante
+              </button>
+              <a class="btn" routerLink="/">Seguir explorando</a>
+            </div>
+          </section>
+        } @else if (p.availabilityStatus === 'Out of Stock') {
+          <app-state-message [level]="1" [heading]="'El ' + p.title + ' está agotado'" message="Por ahora no se puede reservar. Mira otros productos del catálogo.">
+            <a class="btn btn-primary" routerLink="/">Ver el catálogo</a>
+          </app-state-message>
+        } @else {
+          @let step1 = step() === 1;
+          @let f = form.controls;
+          @let dayErr = f.day.touched && f.day.invalid;
+          @let timeErr = f.time.touched && f.time.invalid && !!f.day.value;
+          @let nameErr = f.name.touched && f.name.invalid;
+          @let phoneErr = f.phone.touched && f.phone.invalid;
+
+          <div class="head">
+            <div class="item">
+              <div class="thumb"><img [src]="p.thumbnail" width="72" height="72" alt="" style="view-transition-name: product-image" /></div>
+              <div class="text">
+                <span class="cat">{{ categoryLabel(p.category) }}</span>
+                <h1 lang="en">{{ p.title }}</h1>
+              </div>
+              <p class="price">{{ p.price | currency: 'USD' : 'US$' }}</p>
+            </div>
+
+            <!-- Actual: span con aria-current (no hay a dónde ir). Completado: botón que regresa. Pendiente: span -->
+            <ol class="progress" aria-label="Pasos de la reserva">
+              <li>
+                @if (step1) {
+                  <span class="mark" aria-current="step"><span class="n">1</span>Cuándo</span>
+                } @else {
+                  <button type="button" class="mark done-step" (click)="stepBack()">
+                    <span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                    Cuándo<span class="sr-only">, completado. Volver a este paso</span>
+                  </button>
+                }
+              </li>
+              <li class="line" aria-hidden="true"></li>
+              <li>
+                @if (step1) {
+                  <span class="mark"><span class="n">2</span>Tus datos<span class="sr-only">, pendiente</span></span>
+                } @else {
+                  <span class="mark" aria-current="step"><span class="n">2</span>Tus datos</span>
+                }
+              </li>
+            </ol>
+          </div>
+
+          <form class="layout" [formGroup]="form" (ngSubmit)="step1 ? next() : confirm()" novalidate>
+            <div class="panel">
+              @if (step1) {
+                <section aria-labelledby="h-1">
+                  <h2 class="step-head" id="h-1" tabindex="-1">¿Cuándo lo recoges?</h2>
+                  <fieldset [attr.aria-describedby]="dayErr ? 'err-day' : null">
+                    <legend>Día</legend>
+                    <div class="days">
+                      @for (d of days(); track d.key) {
+                        <!-- Los no disponibles van sin formControlName: Reactive Forms les quitaría el disabled -->
+                        <label class="chip day">
+                          @if (d.available) {
+                            <input type="radio" name="day" formControlName="day" [id]="'day-' + d.key" [value]="d.key" [attr.aria-label]="d.label" [attr.aria-invalid]="dayErr || null" />
+                          } @else {
+                            <input type="radio" name="day" disabled [attr.aria-label]="d.label + (d.closed ? ', cerrado' : ', lleno')" />
+                          }
+                          <small aria-hidden="true">{{ d.weekday }}</small>
+                          <b aria-hidden="true">{{ d.day }}</b>
+                          <small aria-hidden="true">{{ d.closed ? 'Cerrado' : d.available ? d.month : 'Lleno' }}</small>
+                        </label>
+                      }
+                    </div>
+                    @if (dayErr) {
+                      <p class="error" id="err-day"><ng-container *ngTemplateOutlet="alert" />Elige un día.</p>
+                    }
+                  </fieldset>
+
+                  <fieldset [attr.aria-describedby]="(timeNote() ? 'time-note ' : '') + (timeErr ? 'err-time' : '') || null">
+                    <legend>Hora</legend>
+                    @if (selectedDay(); as day) {
+                      <div class="times">
+                        @for (t of day.slots; track t.time) {
+                          <label class="chip time">
+                            @if (t.available) {
+                              <input type="radio" name="time" formControlName="time" [id]="'time-' + t.time.replace(':', '')" [value]="t.time" [attr.aria-invalid]="timeErr || null" />
+                              <span>{{ t.time }}</span>
+                            } @else {
+                              <input type="radio" name="time" disabled />
+                              <span>{{ t.time }}</span><span class="sr-only">, ocupado</span>
+                            }
+                          </label>
+                        }
+                      </div>
+                      @if (timeNote()) {
+                        <p class="time-note" id="time-note">{{ timeNote() }}</p>
+                      }
+                    } @else {
+                      <p class="hint">Primero elige un día.</p>
+                    }
+                    @if (timeGone()) {
+                      <p class="notice" role="status">Las {{ timeGone() }} no están disponibles ese día. Elige otra hora.</p>
+                    }
+                    @if (timeErr) {
+                      <p class="error" id="err-time"><ng-container *ngTemplateOutlet="alert" />Elige una hora.</p>
+                    }
+                  </fieldset>
+                </section>
+              } @else {
+                <section aria-labelledby="h-2">
+                  <h2 class="step-head" id="h-2" tabindex="-1">¿Quién lo recoge?</h2>
+                  <div class="fields">
+                    <div class="field" [class.invalid]="nameErr">
+                      <label for="name">Nombre completo</label>
+                      <input id="name" formControlName="name" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="next" [attr.aria-invalid]="nameErr || null" [attr.aria-describedby]="nameErr ? 'err-name' : null" />
+                      @if (nameErr) {
+                        <p class="error" id="err-name">
+                          <ng-container *ngTemplateOutlet="alert" />Escribe tu nombre.
+                        </p>
+                      }
+                    </div>
+                    <div class="field" [class.invalid]="phoneErr">
+                      <label for="phone">Teléfono</label>
+                      <input id="phone" formControlName="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" [attr.aria-invalid]="phoneErr || null" [attr.aria-describedby]="phoneErr ? 'err-phone' : 'help-phone'" />
+                      <p class="help" id="help-phone">8 dígitos. Puedes incluir +502.</p>
+                      @if (phoneErr) {
+                        <p class="error" id="err-phone"><ng-container *ngTemplateOutlet="alert" />Escribe un teléfono de 8 dígitos, por ejemplo 5555 1234.</p>
+                      }
+                    </div>
+                  </div>
+                  <div class="pickup">
+                    <h3>Al recoger</h3>
+                    <ul>
+                      <li>Presenta tu código de reserva en caja.</li>
+                      <li>Pagas en tienda al recogerlo, no ahora.</li>
+                      <li>Lun a vie de 9:00 a 18:00 · sáb de 9:00 a 13:00, en 4a av. 12-30, zona 10.</li>
+                    </ul>
+                  </div>
+                </section>
+              }
+            </div>
+
+            <!-- Escritorio: panel fijo y en vivo. Tablet y celular: el resumen solo en el paso 2, como repaso -->
+            <div class="side">
+              <aside class="summary" aria-labelledby="sum-title">
+                <div class="sum-head">
+                  <h2 id="sum-title">Tu reserva</h2>
+                  @if (!step1) {
+                    <button type="button" class="change" (click)="stepBack()">Cambiar día u hora</button>
+                  }
+                </div>
+                <dl>
+                  <div class="row"><dt>Día</dt><dd class="cap" [class.empty]="!selectedDay()">{{ selectedDay()?.label ?? 'Pendiente' }}</dd></div>
+                  <div class="row"><dt>Hora</dt><dd [class.empty]="!value().time">{{ value().time || 'Pendiente' }}</dd></div>
+                  <div class="row"><dt>A nombre de</dt><dd [class.empty]="!value().name?.trim()">{{ value().name?.trim() || 'Pendiente' }}</dd></div>
+                  <div class="row"><dt>Recoges en</dt><dd>Tienda NOVA Store<small>4a av. 12-30, zona 10</small></dd></div>
+                  <div class="row total"><dt>Precio</dt><dd>{{ p.price | currency: 'USD' : 'US$' }}</dd></div>
+                </dl>
+                @if (!step1) {
+                  <p class="note">Apartamos 1 unidad a tu nombre hasta el cierre de ese día. Pagas al recogerla.</p>
+                }
+              </aside>
+
+              <div class="actions-bar">
+                @if (step1) {
+                  <button type="button" class="btn btn-primary" (click)="next()">Continuar</button>
+                } @else {
+                  <button type="button" class="btn btn-back" (click)="stepBack()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                    Atrás
+                  </button>
+                  <button type="submit" class="btn btn-accent">Confirmar reserva</button>
+                }
+              </div>
+            </div>
+          </form>
+        }
+      }
+
+      @case ('not-found') {
+        <app-state-message [level]="1" heading="Producto no encontrado" message="Puede que el enlace esté mal o que el producto ya no esté disponible.">
+          <a class="btn btn-primary" routerLink="/">Ver el catálogo</a>
+        </app-state-message>
+      }
+
+      @case ('error') {
+        <app-state-message tone="error" [level]="1" heading="No pudimos cargar el producto" message="Puede ser un problema momentáneo. Inténtalo de nuevo en unos segundos.">
+          <button type="button" class="btn btn-primary" (click)="retry()">Reintentar</button>
+          <a class="btn" routerLink="/">Volver al catálogo</a>
+        </app-state-message>
+      }
+    }
+  </article>
+</div>
+
+<ng-template #alert>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16.5v.01" /></svg>
+</ng-template>
