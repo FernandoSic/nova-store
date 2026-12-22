@@ -19,6 +19,10 @@ import { Logo } from '../../shared/logo/logo';
     /* Un paso bajo el del header (44px) sin que "STORE" deje de leerse */
     app-logo { height: 40px; }
     small { font-size: 14px; line-height: 20px; color: var(--muted); }
+    /* Al final de la página, «Volver arriba» quedaba encima del ©: el footer le deja su lugar */
+    @media (min-width: 768px) {
+      .container { padding-right: calc(var(--gutter) + 64px); }
+    }
 
     @media (max-width: 767px) {
       .container { flex-direction: column; gap: 12px; padding-top: 24px; padding-bottom: 24px; }

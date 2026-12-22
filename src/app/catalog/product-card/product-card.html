@@ -1,18 +1,35 @@
-<a class="card" [routerLink]="['/product', product().id]">
+<!--
+  Enlace estirado: el ::after del enlace del título cubre la tarjeta, así toda la tarjeta lleva al detalle
+  y «Reservar» puede ser otro enlace sin anidar un <a> dentro de otro (HTML inválido).
+-->
+@let p = product();
+<article class="card">
   <div class="card-img" [style.view-transition-name]="shared() ? 'product-image' : null">
+    <!-- alt vacío: el nombre ya lo dicen el título y «Reservar …»; si no, el lector lo repetiría -->
     <img
-      [ngSrc]="product().thumbnail"
+      [ngSrc]="p.thumbnail"
       width="300"
       height="300"
-      [alt]="product().title"
+      alt=""
       [class.loaded]="loaded()"
       (load)="loaded.set(true)"
       (error)="loaded.set(true)"
     />
   </div>
   <div class="card-body">
-    <span class="cat">{{ categoryLabel(product().category) }}</span>
-    <h3>{{ product().title }}</h3>
-    <span class="price">{{ product().price | currency: 'USD' : 'US$' }}</span>
+    <span class="cat">{{ categoryLabel(p.category) }}</span>
+    <h3 lang="en"><a [routerLink]="['/product', p.id]">{{ p.title }}</a></h3>
+    <p class="desc" lang="en">{{ p.description }}</p>
+    <div class="foot">
+      <span class="price">{{ p.price | currency: 'USD' : 'US$' }}</span>
+      @if (p.availabilityStatus === 'Out of Stock') {
+        <span class="soldout">Agotado</span>
+      } @else {
+        <a class="btn reserve" [routerLink]="['/product', p.id, 'reservar']" [attr.aria-label]="'Reservar ' + p.title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+          Reservar
+        </a>
+      }
+    </div>
   </div>
-</a>
+</article>

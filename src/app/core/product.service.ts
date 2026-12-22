@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 import { Product, ProductsResponse } from './product.model';
 
 const API = `${environment.apiUrl}/products`;
-// Múltiplo de 12 (4, 3 y 2 columnas): cada página cierra con filas completas en escritorio, tablet y celular
+// Múltiplo de 12 (4, 3 y 1 columnas): cada página cierra con filas completas en escritorio, tablet y celular
 export const PAGE = 24;
 
 @Injectable({ providedIn: 'root' })

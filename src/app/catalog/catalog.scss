@@ -164,6 +164,11 @@ h2 {
 
 .btn:disabled { cursor: progress; opacity: 0.7; }
 
+/* Laptop chica (1024–1279): con 520 px la N se montaba sobre «aquí.»; con 400 px le deja aire */
+@media (max-width: 1279px) {
+  .mark { height: 400px; bottom: -115px; }
+}
+
 /* Tablet: la N se achica y el texto le deja su columna */
 @media (max-width: 1023px) {
   h1 { font-size: 56px; line-height: 60px; }
@@ -177,11 +182,12 @@ h2 {
   .hero .container { padding-top: 40px; }
   h1 { font-size: 44px; line-height: 48px; }
   .hero p { font-size: 16px; line-height: 24px; margin-bottom: 28px; max-width: 26ch; }
-  .mark { height: 180px; bottom: -36px; right: -20px; }
+  // right: 0 y no -20px: la N sigue recortada abajo, pero el punto ámbar entra entero
+  .mark { height: 180px; bottom: -36px; right: 0; }
   .catalog { padding: 64px 0 48px; scroll-margin-top: 64px; }
   .catalog-head { margin-bottom: 16px; }
   h2 { font-size: 24px; line-height: 32px; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .state { padding: 32px 0 16px; }
   .more { margin-top: 32px; }
   .btn, .progress { width: 100%; }

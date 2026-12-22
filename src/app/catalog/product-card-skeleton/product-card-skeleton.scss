@@ -3,27 +3,44 @@
 
 .card {
   height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 16px;
   background: var(--white);
   box-shadow: 0 1px 2px rgb(23 75 91 / 6%);
+  container: card / inline-size;
 }
 
 .sk-img { display: block; aspect-ratio: 1; background: var(--primary-wash); }
 
 // flex en columna, igual que la tarjeta real: así los márgenes de los bloques no colapsan entre sí
-.card-body { display: flex; flex-direction: column; padding: 14px 16px 16px; }
+.card-body { flex: 1; display: flex; flex-direction: column; padding: 14px 16px 16px; container: body / inline-size; }
 
 .sk-cat { width: 40%; height: 12px; margin: 4px 0 8px; }     // categoría: 20 + 4 de margen
 .sk-line { height: 16px; margin: 4px 0; }                    // una línea del nombre: 24
 // Dos líneas: la mayoría de las filas tiene algún nombre largo, y la fila se estira al más alto
 .sk-line.short { width: 60%; }
-.sk-price { width: 40%; height: 20px; margin: 16px 0 4px; }  // margen del nombre 12 + precio 28
+.sk-desc { height: 12px; margin: 4px 0; }                    // una línea de descripción: 20
+.sk-desc.short { width: 75%; margin-bottom: 18px; }
+.sk-foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.sk-price { width: 80px; height: 20px; }
+.sk-btn { width: 108px; height: 36px; border-radius: 999px; }
+
+// El pie se apila igual que en la tarjeta real
+@container body (max-width: 239px) {
+  .sk-foot { flex-direction: column; align-items: stretch; }
+  .sk-btn { width: 100%; }
+}
 
 @media (max-width: 767px) {
-  .card { border-radius: 12px; }
+  .card { display: grid; grid-template-columns: 40% minmax(0, 1fr); border-radius: 12px; }
+  .sk-img { aspect-ratio: auto; align-self: stretch; min-height: 40cqw; }
   .card-body { padding: 12px; }
   .sk-cat { height: 10px; }                                  // categoría: 18 + 4
   .sk-line { height: 12px; }                                 // línea del nombre: 20
-  .sk-price { height: 16px; margin-top: 12px; }              // margen del nombre 8 + precio 24
+  .sk-desc { display: none; }
+  .sk-line.short { margin-bottom: 14px; }                    // margen del nombre: 10
+  .sk-price { height: 16px; }                                // precio: 24
+  .sk-btn { height: 40px; }
 }
