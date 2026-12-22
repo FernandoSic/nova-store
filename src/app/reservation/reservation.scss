@@ -54,7 +54,8 @@
 }
 
 /* Franja = contexto (el usuario ya viene del detalle): en voz baja, para que la pregunta del paso mande */
-.item h1 { font: 600 18px/26px var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+// Sin recortar: en el celular el título no aparece completo en ningún otro lugar (el más largo de la API ocupa 3 líneas)
+.item h1 { font: 600 18px/26px var(--ui); text-wrap: balance; }
 .item .price { margin-left: auto; font: 600 18px/26px var(--ui); font-variant-numeric: tabular-nums; }
 
 /* Escritorio: el progreso sube a la fila de la franja; en una laptop el botón del panel se ve sin scroll */
