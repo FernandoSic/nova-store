@@ -1,13 +1,14 @@
 import { Component, ElementRef, afterNextRender, computed, effect, inject, input, linkedSignal, viewChild } from '@angular/core';
-import { CurrencyPipe, DecimalPipe, Location, NgOptimizedImage } from '@angular/common';
+import { CurrencyPipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Subject } from 'rxjs';
 import { ProductService } from '../core/product.service';
 import { SearchState } from '../core/search-state';
 import { availabilityLabel, categoryLabel } from '../core/labels';
 import { StateMessage } from '../shared/state-message/state-message';
+import { injectBack } from '../shared/back';
 import { DetailState, detailResults } from './detail-results';
 
 const TITLES: Record<Exclude<DetailState['status'], 'ready'>, string> = {
@@ -57,23 +58,7 @@ export class ProductDetail {
     });
   }
 
-  private readonly router = inject(Router);
-  private readonly location = inject(Location);
-
-  /**
-   * Si llegó desde el catálogo, "Volver" es un "atrás" del historial: el catálogo conserva sus
-   * datos y su scroll (CatalogStore). Si entró directo (enlace compartido), no hay a dónde
-   * volver dentro de la app y navega a "/".
-   * No usa routerLink: RouterLink navega siempre, aunque se llame a preventDefault, y competiría con back().
-   */
-  protected back(event: MouseEvent) {
-    // Ctrl/Cmd/Shift + clic: el usuario quiere abrir el enlace aparte; el href="/" lo resuelve el navegador
-    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    const cameFromApp = this.router.lastSuccessfulNavigation()?.previousNavigation != null;
-    if (cameFromApp) this.location.back();
-    else this.router.navigateByUrl('/');
-  }
+  protected readonly back = injectBack(() => '/');
 
   protected retry() {
     this.retry$.next();
